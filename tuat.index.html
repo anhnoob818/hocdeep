@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ML & DL Studio — Lộ Trình Học Máy & Học Sâu Cho Sinh Viên Năm 1</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --font-sans: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    code, pre {
+      font-family: var(--font-mono);
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Top-center Dynamic Island Toast */
+    #toast-island {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translate(-50%, -120%);
+      z-index: 9999;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #toast-island.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .chat-bubble-ai pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin-top: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .chat-bubble-ai code:not(pre code) {
+      background: #e2e8f0;
+      color: #1e293b;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+    .range-slider {
+      accent-color: #4f46e5;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Dynamic Island Toast Notification -->
+  <div id="toast-island" class="bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-xl border border-slate-700/80 flex items-center gap-2.5 text-sm font-medium max-w-[92vw]">
+    <span id="toast-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toast-msg" class="truncate">Đã lưu tiến độ!</span>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm">
+          <i data-lucide="brain-circuit" class="w-5 h-5"></i>
+        </div>
+        <div class="leading-tight">
+          <div class="font-bold text-slate-900 text-sm sm:text-base tracking-tight">ML & DL Studio</div>
+          <div class="text-[11px] text-slate-500 hidden sm:block">Học Máy & Học Sâu cho SV Năm 1</div>
+        </div>
+      </div>
+
+      <!-- Desktop Nav Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl" aria-label="Điều hướng chính">
+        <button data-tab="roadmap" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+          Lộ Trình 2T & 6T
+        </button>
+        <button data-tab="knowledge" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all">
+          Kiến Thức & Ví Dụ
+        </button>
+        <button data-tab="playground" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all">
+          Phòng Thí Nghiệm
+        </button>
+        <button data-tab="projects" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all">
+          Dự Án Thực Tế
+        </button>
+        <button data-tab="quiz" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all">
+          Quiz Nhanh
+        </button>
+        <button data-tab="ai-tutor" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i>
+          Trợ Lý AI
+        </button>
+      </nav>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2">
+        <button id="btn-open-ai-quick" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 transition">
+          <i data-lucide="message-square-code" class="w-3.5 h-3.5"></i>
+          Hỏi AI ngay
+        </button>
+        <button id="btn-mobile-menu" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Mở menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 shadow-lg">
+      <button data-tab="roadmap" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-semibold bg-indigo-50 text-indigo-700">Lộ Trình 2 Tháng & 6 Tháng</button>
+      <button data-tab="knowledge" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Kiến Thức Cốt Lõi & Ví Dụ Thực Tế</button>
+      <button data-tab="playground" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Phòng Thí Nghiệm Trực Quan</button>
+      <button data-tab="projects" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Dự Án Thực Tế SV Năm 1</button>
+      <button data-tab="quiz" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Quiz Kiểm Tra Nhanh</button>
+      <button data-tab="ai-tutor" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-indigo-700 hover:bg-indigo-50 flex items-center gap-2">
+        <i data-lucide="sparkles" class="w-4 h-4"></i> Trợ Lý AI Hỏi Đáp ML/DL
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: ROADMAP ==================== -->
+    <section id="tab-roadmap" class="tab-panel active space-y-6">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 shadow-lg">
+        <div class="relative z-10 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-semibold mb-3">
+            <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+            Thiết kế riêng cho Sinh viên Năm 1 (từ con số 0 đến làm được sản phẩm thực tế)
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug mb-2.5">
+            Chinh Phục Machine Learning & Deep Learning
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-5">
+            Chọn tốc độ phù hợp với lịch học đại học của bạn: <strong>Lộ trình 2 tháng cấp tốc</strong> để nhanh chóng xây dựng dự án đầu tay, hoặc <strong>Lộ trình 6 tháng bài bản</strong> để vững Toán, vững Code và sẵn sàng đi thực tập AI.
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="inline-flex bg-slate-800/90 p-1 rounded-xl border border-slate-700">
+              <button id="btn-track-2m" class="px-4 py-2 rounded-lg text-sm font-semibold transition bg-indigo-600 text-white shadow">
+                Lộ trình 2 Tháng (Cấp tốc)
+              </button>
+              <button id="btn-track-6m" class="px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white">
+                Lộ trình 6 Tháng (Chuyên sâu)
+              </button>
+            </div>
+            <button id="btn-reset-progress" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-slate-200 transition flex items-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Đặt lại tiến độ
+            </button>
+          </div>
+        </div>
+        <!-- Subtle decorative grid -->
+        <div class="hidden lg:block absolute right-6 bottom-6 w-56 p-4 rounded-xl bg-white/10 backdrop-blur-md border border-white/15">
+          <div class="text-xs text-indigo-200 font-semibold mb-1">Tiến độ lộ trình hiện tại</div>
+          <div class="flex items-end justify-between mb-2">
+            <span id="hero-progress-pct" class="text-3xl font-extrabold text-white">0%</span>
+            <span id="hero-progress-count" class="text-xs text-slate-300">0/0 mục</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="hero-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div id="hero-hours-note" class="text-[11px] text-slate-300 mt-2">~2–2.5 giờ/ngày • 8 tuần</div>
+        </div>
+      </div>
+
+      <!-- Quick Comparison Strip -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex items-start gap-3">
+          <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="font-bold text-sm text-slate-900">Học đi đôi với làm</div>
+            <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">Mỗi giai đoạn đều gắn với ví dụ thực tế và bài thực hành trên Google Colab (miễn phí GPU, không cần máy đắt tiền).</p>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex items-start gap-3">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <i data-lucide="calculator" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="font-bold text-sm text-slate-900">Toán vừa đủ để hiểu bản chất</div>
+            <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">Kết nối trực tiếp Giải tích 1, Đại số tuyến tính & Xác suất năm 1 vào Gradient Descent, Ma trận trọng số và Loss.</p>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex items-start gap-3">
+          <div class="w-10 h-10 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+            <i data-lucide="bot" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="font-bold text-sm text-slate-900">Có Trợ lý AI hỏi đáp 24/7</div>
+            <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">Gặp thuật ngữ khó như Backprop, Overfitting hay Attention? Bấm nút "Hỏi AI" ngay trên từng bài học.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Progress Summary -->
+      <div class="lg:hidden bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between text-sm font-semibold mb-1.5">
+          <span id="mobile-track-label">Tiến độ lộ trình 2 tháng</span>
+          <span id="mobile-progress-pct" class="text-indigo-600">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="mobile-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Roadmap Timeline Container -->
+      <div id="roadmap-container" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== TAB 2: KNOWLEDGE BASE ==================== -->
+    <section id="tab-knowledge" class="tab-panel space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Kiến Thức Cốt Lõi ML & DL + Ví Dụ Thực Tế</h2>
+          <p class="text-sm text-slate-600 mt-1">Giải thích mọi khái niệm quan trọng nhất bằng ngôn ngữ đời thường, ví dụ thực tế và đoạn code Python tối giản.</p>
+        </div>
+        <div class="relative w-full md:w-72">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="knowledge-search" type="text" placeholder="Tìm thuật toán, khái niệm (VD: CNN, Overfitting)..." class="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="knowledge-filters" class="flex flex-wrap gap-2">
+        <button data-cat="all" class="k-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white shadow-sm">Tất cả</button>
+        <button data-cat="math" class="k-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">Toán & Nền tảng</button>
+        <button data-cat="ml" class="k-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">Machine Learning</button>
+        <button data-cat="dl" class="k-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">Deep Learning</button>
+        <button data-cat="eval" class="k-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">Đánh giá & Tối ưu</button>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="knowledge-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- ==================== TAB 3: INTERACTIVE PLAYGROUND ==================== -->
+    <section id="tab-playground" class="tab-panel space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Phòng Thí Nghiệm Trực Quan (Interactive Lab)</h2>
+        <p class="text-sm text-slate-600 mt-1">Tự tay chạm vào thuật toán: xem máy tính "học" đường hồi quy bằng Gradient Descent và cách một Neuron ra quyết định.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Demo 1: Linear Regression + Gradient Descent -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold mb-1">DEMO 1 • MACHINE LEARNING</span>
+              <h3 class="font-bold text-lg text-slate-900">Hồi Quy Tuyến Tính & Gradient Descent</h3>
+              <p class="text-xs text-slate-600">Ví dụ: Dự đoán <strong>giá phòng trọ (triệu/tháng)</strong> theo <strong>diện tích (m²)</strong>. Click vào biểu đồ để thêm điểm dữ liệu mới!</p>
+            </div>
+          </div>
+
+          <div class="relative bg-slate-50 rounded-xl border border-slate-200 overflow-hidden mb-4">
+            <canvas id="gd-canvas" class="w-full h-64 block cursor-crosshair"></canvas>
+            <div class="absolute top-2.5 right-2.5 bg-white/90 backdrop-blur px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-mono text-slate-700">
+              y = <span id="gd-w" class="font-bold text-indigo-600">0.00</span>x + <span id="gd-b" class="font-bold text-indigo-600">0.00</span>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div class="grid grid-cols-2 gap-3 mb-4 text-xs">
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                <span>Learning Rate (α)</span>
+                <span id="lr-val" class="font-mono text-indigo-600">0.05</span>
+              </div>
+              <input id="lr-slider" type="range" min="0.005" max="0.25" step="0.005" value="0.05" class="w-full range-slider" />
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex flex-col justify-center">
+              <div class="flex justify-between text-slate-600"><span>Epoch (Vòng lặp):</span> <strong id="gd-epoch" class="font-mono text-slate-900">0</strong></div>
+              <div class="flex justify-between text-slate-600 mt-1"><span>MSE Loss (Sai số):</span> <strong id="gd-loss" class="font-mono text-rose-600">0.000</strong></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 mb-4">
+            <button id="btn-gd-run" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i> Tự động học
+            </button>
+            <button id="btn-gd-step" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+              +1 Bước (Step)
+            </button>
+            <button id="btn-gd-reset" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+              Reset dữ liệu mẫu
+            </button>
+          </div>
+
+          <!-- Mini Loss Chart -->
+          <div class="mt-auto">
+            <div class="text-xs font-semibold text-slate-600 mb-1.5">Đồ thị hàm mất mát (Loss giảm dần khi máy học)</div>
+            <div class="relative h-32">
+              <canvas id="loss-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Demo 2: Single Artificial Neuron (Sigmoid) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+          <div class="mb-3">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 text-[11px] font-bold mb-1">DEMO 2 • DEEP LEARNING</span>
+            <h3 class="font-bold text-lg text-slate-900">Mô Phỏng 1 Neuron Nhân Tạo (Perceptron)</h3>
+            <p class="text-xs text-slate-600">Ví dụ: Dự đoán <strong>xác suất qua môn Giải tích / C++</strong> từ 3 đầu vào. Kéo thanh trượt để xem Neuron tính toán!</p>
+          </div>
+
+          <!-- Visual Equation Box -->
+          <div class="bg-slate-900 text-slate-100 rounded-xl p-4 mb-4 font-mono text-xs space-y-1.5">
+            <div class="text-slate-400">// Công thức bên trong 1 Neuron:</div>
+            <div>z = (<span class="text-emerald-400" id="nn-x1-txt">6</span>×<span class="text-amber-300">0.45</span>) + (<span class="text-emerald-400" id="nn-x2-txt">8</span>×<span class="text-amber-300">0.35</span>) + (<span class="text-emerald-400" id="nn-x3-txt">7</span>×<span class="text-amber-300">0.50</span>) - <span class="text-rose-300">6.2</span> = <strong class="text-white" id="nn-z-val">0.00</strong></div>
+            <div>ŷ = Sigmoid(z) = 1 / (1 + e<sup>-z</sup>) = <strong class="text-cyan-300" id="nn-prob-val">0.0%</strong></div>
+          </div>
+
+          <!-- Input Sliders -->
+          <div class="space-y-3.5 mb-5">
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>1. Giờ tự học mỗi tuần (x₁, trọng số w₁ = 0.45)</span>
+                <span id="nn-x1-label" class="text-indigo-600 font-mono">6 giờ</span>
+              </div>
+              <input id="nn-x1" type="range" min="0" max="15" step="1" value="6" class="w-full range-slider" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>2. Điểm chuyên cần / đi học đầy đủ (x₂, w₂ = 0.35)</span>
+                <span id="nn-x2-label" class="text-indigo-600 font-mono">8 / 10</span>
+              </div>
+              <input id="nn-x2" type="range" min="0" max="10" step="1" value="8" class="w-full range-slider" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>3. Số bài tập thực hành tự code (x₃, w₃ = 0.50)</span>
+                <span id="nn-x3-label" class="text-indigo-600 font-mono">7 bài</span>
+              </div>
+              <input id="nn-x3" type="range" min="0" max="12" step="1" value="7" class="w-full range-slider" />
+            </div>
+          </div>
+
+          <!-- Output Prediction Card -->
+          <div id="nn-result-box" class="rounded-xl p-4 border transition-all mb-4 bg-emerald-50 border-emerald-200">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Kết quả dự đoán của Neuron</span>
+              <span id="nn-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white">QUA MÔN CAO</span>
+            </div>
+            <div class="flex items-end gap-3 mb-2">
+              <div id="nn-big-pct" class="text-3xl font-extrabold text-emerald-700">94.3%</div>
+              <div id="nn-advice" class="text-xs text-slate-700 pb-1">Tín hiệu kích hoạt mạnh! Duy trì nhịp học này nhé.</div>
+            </div>
+            <div class="w-full h-3 bg-white/80 rounded-full overflow-hidden border border-slate-200/70">
+              <div id="nn-meter" class="h-full bg-emerald-500 rounded-full transition-all duration-200" style="width: 94%"></div>
+            </div>
+          </div>
+
+          <div class="mt-auto bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+            <strong class="text-slate-800">Bản chất Deep Learning:</strong> Một mạng Deep Neural Network thực chất là hàng nghìn đến hàng tỷ "Neuron nhỏ" như thế này xếp thành nhiều lớp nối tiếp nhau, tự động điều chỉnh các trọng số <code class="bg-slate-200 px-1 rounded">w</code> sao cho dự đoán đúng nhất trên dữ liệu thật!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: REAL-WORLD PROJECTS ==================== -->
+    <section id="tab-projects" class="tab-panel space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">6 Dự Án Thực Tế Cho Sinh Viên Năm 1</h2>
+        <p class="text-sm text-slate-600 mt-1">Từ bài tập đầu tay làm trong cuối tuần đến sản phẩm hoàn chỉnh đưa vào CV/Portfolio thực tập.</p>
+      </div>
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==================== TAB 5: QUICK QUIZ ==================== -->
+    <section id="tab-quiz" class="tab-panel space-y-6">
+      <div class="max-w-3xl mx-auto">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Kiểm Tra Nhanh Kiến Thức ML & DL</h2>
+            <p class="text-sm text-slate-600 mt-0.5">10 câu hỏi tình huống thực tế giúp bạn kiểm tra xem mình đã hiểu bản chất chưa.</p>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-slate-500 font-medium">Điểm hiện tại</div>
+            <div id="quiz-score-badge" class="text-xl font-extrabold text-indigo-600">0 / 10</div>
+          </div>
+        </div>
+
+        <div id="quiz-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-3">
+            <span id="quiz-progress-text">Câu 1 / 10</span>
+            <span id="quiz-topic-tag" class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">Machine Learning</span>
+          </div>
+          <h3 id="quiz-question" class="text-lg font-bold text-slate-900 leading-snug mb-5"></h3>
+          <div id="quiz-options" class="space-y-2.5 mb-5"></div>
+          <div id="quiz-explanation" class="hidden rounded-xl p-4 text-sm leading-relaxed mb-5"></div>
+          <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+            <button id="btn-quiz-restart" class="text-xs font-semibold text-slate-500 hover:text-slate-800 transition">Làm lại từ đầu</button>
+            <button id="btn-quiz-next" class="hidden px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">Câu tiếp theo →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: AI TUTOR Q&A ==================== -->
+    <section id="tab-ai-tutor" class="tab-panel">
+      <div class="max-w-5xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col h-[calc(100vh-140px)] min-h-[540px]">
+        <!-- Chat Header -->
+        <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shrink-0">
+              <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+              <div class="font-bold text-sm flex items-center gap-2">
+                Gia Sư AI — Machine Learning & Deep Learning
+                <span id="ai-mode-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">AI Nội Bộ Sẵn Sàng</span>
+              </div>
+              <div class="text-[11px] text-slate-300">Hỏi mọi thắc mắc về ML, DL, Toán nền tảng, Code Python & Lộ trình SV năm 1</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-ai-settings" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-white flex items-center gap-1.5 transition">
+              <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+              Cài đặt Gemini API
+            </button>
+            <button id="btn-ai-clear" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-slate-200 transition" title="Xóa lịch sử chat">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Suggested Prompts Strip -->
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center gap-2 overflow-x-auto custom-scroll">
+          <span class="text-[11px] font-bold text-slate-500 shrink-0">Gợi ý hỏi:</span>
+          <button class="prompt-chip shrink-0 px-3 py-1 rounded-full bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-xs text-slate-700 font-medium transition">ML khác DL ở điểm nào?</button>
+          <button class="prompt-chip shrink-0 px-3 py-1 rounded-full bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-xs text-slate-700 font-medium transition">Giải thích Overfitting dễ hiểu</button>
+          <button class="prompt-chip shrink-0 px-3 py-1 rounded-full bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-xs text-slate-700 font-medium transition">Gradient Descent hoạt động ra sao?</button>
+          <button class="prompt-chip shrink-0 px-3 py-1 rounded-full bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-xs text-slate-700 font-medium transition">SV năm 1 nên chọn 2 tháng hay 6 tháng?</button>
+          <button class="prompt-chip shrink-0 px-3 py-1 rounded-full bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-xs text-slate-700 font-medium transition">CNN và Transformer khác gì nhau?</button>
+          <button class="prompt-chip shrink-0 px-3 py-1 rounded-full bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-xs text-slate-700 font-medium transition">Laptop yếu có học được DL không?</button>
+        </div>
+
+        <!-- Chat Messages Area -->
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 custom-scroll bg-slate-50/40"></div>
+
+        <!-- Chat Input Bar -->
+        <form id="chat-form" class="p-3 sm:p-4 bg-white border-t border-slate-200 flex items-center gap-2.5">
+          <input id="chat-input" type="text" autocomplete="off" placeholder="Nhập câu hỏi về Machine Learning, Deep Learning, ví dụ thực tế hoặc code..." class="flex-1 px-4 py-2.5 text-sm bg-slate-100 border border-transparent focus:border-indigo-500 focus:bg-white rounded-xl focus:outline-none transition" />
+          <button id="btn-chat-send" type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center gap-1.5 transition shrink-0">
+            <span>Gửi</span>
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- API Key Settings Modal -->
+  <div id="modal-api" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
+          <i data-lucide="key-round" class="w-4 h-4 text-indigo-600"></i>
+          Kết nối Gemini API (Tùy chọn)
+        </h3>
+        <button id="btn-close-api" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed mb-4">
+        Trợ lý AI đã tích hợp sẵn <strong>Bộ não ML/DL nội bộ</strong> hoạt động ngay không cần key. Nếu muốn hỏi đáp tự do mọi câu hỏi nâng cao hoặc nhờ debug code Python trực tiếp, bạn có thể dán <strong>Gemini API Key</strong> miễn phí (từ Google AI Studio) vào đây. Key chỉ lưu trong trình duyệt của bạn.
+      </p>
+      <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="input-api-key">Gemini API Key</label>
+      <input id="input-api-key" type="password" placeholder="AIzaSy..." class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-4 font-mono" />
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-clear-api" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">Xóa Key</button>
+        <button id="btn-save-api" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Lưu & Kích hoạt</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA: ROADMAPS (2 MONTHS & 6 MONTHS) FOR 1ST-YEAR UNIVERSITY STUDENTS
+    // =========================================================================
+    const ROADMAPS = {
+      '2m': {
+        label: 'Lộ trình 2 Tháng (Cấp tốc • Thực chiến)',
+        hoursNote: '~2–2.5 giờ/ngày • 8 tuần • Mục tiêu: Làm được 2 sản phẩm thực tế',
+        phases: [
+          {
+            id: '2m-w12',
+            period: 'Tuần 1 – 2',
+            title: 'Python cho AI, Xử lý dữ liệu & Toán trực quan cốt lõi',
+            badge: 'Nền tảng',
+            color: 'indigo',
+            goal: 'Biết đọc/làm sạch bảng dữ liệu CSV bằng Pandas, hiểu ma trận NumPy và trực giác Đạo hàm (Gradient).',
+            example: 'Thực tế: Đọc file dữ liệu 5.000 căn phòng trọ, lọc tin rác, vẽ biểu đồ giá theo quận bằng Matplotlib.',
+            items: [
+              { id: '2m-1', text: 'Python cơ bản + List/Dict comprehension + Hàm + Class cơ bản' },
+              { id: '2m-2', text: 'NumPy: Mảng đa chiều, nhân ma trận (dot product), broadcasting' },
+              { id: '2m-3', text: 'Pandas & Matplotlib: Đọc CSV, xử lý giá trị thiếu (NaN), vẽ biểu đồ phân phối' },
+              { id: '2m-4', text: 'Toán trực quan: Vector, Ma trận, Đạo hàm riêng (Gradient) & Xác suất cơ bản' }
+            ],
+            aiPrompt: 'Lộ trình 2 tháng tuần 1-2 cần học những phần Toán nào là đủ cho sinh viên năm 1?'
+          },
+          {
+            id: '2m-w34',
+            period: 'Tuần 3 – 4',
+            title: 'Machine Learning Cốt Lõi với Scikit-learn',
+            badge: 'Machine Learning',
+            color: 'emerald',
+            goal: 'Nắm trọn quy trình Train/Val/Test và 5 thuật toán ML phổ biến nhất trong thực tế.',
+            example: 'Thực tế: Xây mô hình dự đoán giá nhà/phòng trọ và phân loại email Spam hay khách hàng rời bỏ.',
+            items: [
+              { id: '2m-5', text: 'Hồi quy tuyến tính (Linear Regression), Loss MSE & Gradient Descent' },
+              { id: '2m-6', text: 'Phân loại: Logistic Regression, KNN, Decision Tree & Random Forest' },
+              { id: '2m-7', text: 'Chia tập Train/Validation/Test, Cross-Validation, tránh Overfitting' },
+              { id: '2m-8', text: 'Thước đo đánh giá: Accuracy, Precision, Recall, F1-Score, RMSE' },
+              { id: '2m-9', text: 'Mini-Project 1: Dự đoán giá phòng trọ / điểm thi bằng Scikit-learn' }
+            ],
+            aiPrompt: 'Trong Machine Learning, khi nào dùng Linear Regression, khi nào dùng Random Forest?'
+          },
+          {
+            id: '2m-w56',
+            period: 'Tuần 5 – 6',
+            title: 'Deep Learning Nền Tảng & PyTorch Thực Chiến',
+            badge: 'Deep Learning',
+            color: 'violet',
+            goal: 'Hiểu mạng nơ-ron hoạt động ra sao và tự code vòng lặp huấn luyện bằng PyTorch trên Google Colab.',
+            example: 'Thực tế: Xây mạng Neural nhận diện chữ số viết tay (MNIST) và phân loại quần áo (Fashion-MNIST).',
+            items: [
+              { id: '2m-10', text: 'Perceptron, Multi-Layer Perceptron (MLP) & Hàm kích hoạt (ReLU, Sigmoid, Softmax)' },
+              { id: '2m-11', text: 'Forward Pass, Loss (Cross-Entropy), Backpropagation & Optimizer (SGD, Adam)' },
+              { id: '2m-12', text: 'Làm quen PyTorch: Tensor, Autograd, nn.Module, Dataset & DataLoader' },
+              { id: '2m-13', text: 'Kỹ thuật chống Overfitting trong DL: Dropout, BatchNorm, Weight Decay' }
+            ],
+            aiPrompt: 'Giải thích Backpropagation và hàm kích hoạt ReLU một cách dễ hiểu nhất'
+          },
+          {
+            id: '2m-w78',
+            period: 'Tuần 7 – 8',
+            title: 'CNN, Transfer Learning & Đóng Gói Ứng Dụng AI Thực Tế',
+            badge: 'Sản phẩm thực tế',
+            color: 'amber',
+            goal: 'Dùng mô hình Pretrained (ResNet/YOLO/HuggingFace) giải quyết bài toán thật và đưa lên Web.',
+            example: 'Thực tế: Tạo web nhận diện bệnh lá cây / biển báo giao thông bằng ảnh chụp điện thoại, deploy miễn phí trên Hugging Face Spaces.',
+            items: [
+              { id: '2m-14', text: 'Mạng tích chập CNN: Kernel, Stride, Pooling & cách máy "nhìn" hình ảnh' },
+              { id: '2m-15', text: 'Transfer Learning: Fine-tune ResNet18 / MobileNet cho tập ảnh riêng của bạn' },
+              { id: '2m-16', text: 'Làm quen NLP/LLM hiện đại: Sử dụng mô hình có sẵn từ Hugging Face Transformers' },
+              { id: '2m-17', text: 'Mini-Project 2 & Deploy: Đóng gói mô hình thành web app bằng Gradio hoặc Streamlit' }
+            ],
+            aiPrompt: 'Transfer Learning là gì và tại sao sinh viên năm 1 nên dùng nó để làm dự án thực tế?'
+          }
+        ]
+      },
+      '6m': {
+        label: 'Lộ trình 6 Tháng (Chuyên sâu • Nền tảng vững)',
+        hoursNote: '~1.5–2 giờ/ngày • 24 tuần • Mục tiêu: Vững gốc + Portfolio xin thực tập',
+        phases: [
+          {
+            id: '6m-m1',
+            period: 'Tháng 1',
+            title: 'Toán Học Nền Tảng (Gắn môn Năm 1) & Hệ Sinh Thái Python Data',
+            badge: 'Nền tảng vững',
+            color: 'indigo',
+            goal: 'Hiểu sâu Toán sau mỗi dòng code AI và thành thạo xử lý dữ liệu lớn bằng Python.',
+            example: 'Thực tế: Phân tích bộ dữ liệu điểm thi / hành vi mua sắm thương mại điện tử và tự code nhân ma trận không dùng thư viện.',
+            items: [
+              { id: '6m-1', text: 'Đại số tuyến tính: Vector, Không gian vector, Nhân ma trận, Giá trị riêng (Eigenvalues/SVD)' },
+              { id: '6m-2', text: 'Giải tích: Đạo hàm riêng, Quy tắc dây chuyền (Chain Rule), Vector Gradient' },
+              { id: '6m-3', text: 'Xác suất & Thống kê: Phân phối chuẩn, Định lý Bayes, Kỳ vọng, Phương sai' },
+              { id: '6m-4', text: 'Thành thạo Python OOP, NumPy, Pandas, Matplotlib, Seaborn & Git/GitHub' }
+            ],
+            aiPrompt: 'Đại số tuyến tính và Giải tích năm 1 được ứng dụng cụ thể ở đâu trong Machine Learning?'
+          },
+          {
+            id: '6m-m2',
+            period: 'Tháng 2',
+            title: 'Machine Learning Có Giám Sát (Supervised Learning) Chuyên Sâu',
+            badge: 'ML Cốt lõi',
+            color: 'emerald',
+            goal: 'Hiểu sâu toán học và cách cài đặt từ đầu (from scratch) các thuật toán ML nền tảng.',
+            example: 'Thực tế: Tự code Linear & Logistic Regression chỉ bằng NumPy rồi so sánh kết quả với Scikit-learn.',
+            items: [
+              { id: '6m-5', text: 'Linear Regression, Polynomial Regression & Regularization (Ridge L2, Lasso L1)' },
+              { id: '6m-6', text: 'Logistic Regression, Softmax Regression & Binary/Multi-class Cross-Entropy' },
+              { id: '6m-7', text: 'SVM (Support Vector Machines), Kernel Trick & Naive Bayes' },
+              { id: '6m-8', text: 'Bias–Variance Tradeoff, Learning Curves & Hyperparameter Tuning (Grid/Random Search)' }
+            ],
+            aiPrompt: 'Bias-Variance Tradeoff là gì? Cho ví dụ dễ hiểu trong thực tế'
+          },
+          {
+            id: '6m-m3',
+            period: 'Tháng 3',
+            title: 'ML Không Giám Sát, Ensemble Learning & Feature Engineering',
+            badge: 'ML Thực chiến',
+            color: 'teal',
+            goal: 'Làm chủ vũ khí mạnh nhất cho dữ liệu bảng (XGBoost/LightGBM) và thi thử Kaggle.',
+            example: 'Thực tế: Phân khúc khách hàng bằng K-Means và dự đoán rủi ro tín dụng / giá nhà trên Kaggle đạt Top 20%.',
+            items: [
+              { id: '6m-9', text: 'Unsupervised Learning: K-Means Clustering, DBSCAN & Giảm chiều dữ liệu PCA' },
+              { id: '6m-10', text: 'Ensemble: Bagging (Random Forest) vs Boosting (XGBoost, LightGBM, CatBoost)' },
+              { id: '6m-11', text: 'Feature Engineering: One-Hot/Target Encoding, Scaling, xử lý dữ liệu mất cân bằng (SMOTE)' },
+              { id: '6m-12', text: 'Project Thực Tế #1: Hoàn thiện 1 bài thi Kaggle Tabular hoàn chỉnh có Pipeline sạch sẽ' }
+            ],
+            aiPrompt: 'Tại sao XGBoost và LightGBM thường thắng Deep Learning trên dữ liệu bảng (Tabular)?'
+          },
+          {
+            id: '6m-m4',
+            period: 'Tháng 4',
+            title: 'Deep Learning Từ Gốc Rễ & Thành Thạo PyTorch',
+            badge: 'Deep Learning',
+            color: 'violet',
+            goal: 'Tự xây dựng kiến trúc mạng nơ-ron sâu, hiểu rõ cơ chế lan truyền ngược và tối ưu hóa.',
+            example: 'Thực tế: Tự viết mini-autograd giống Micrograd và huấn luyện mạng phân loại ảnh đạt >92% trên CIFAR-10.',
+            items: [
+              { id: '6m-13', text: 'Tính toán đồ thị (Computational Graph) & Backpropagation bằng Chain Rule' },
+              { id: '6m-14', text: 'Vấn đề Vanishing/Exploding Gradient, Khởi tạo trọng số (He/Xavier), BatchNorm & LayerNorm' },
+              { id: '6m-15', text: 'Các bộ tối ưu hiện đại: SGD + Momentum, RMSProp, Adam, AdamW & Learning Rate Scheduler' },
+              { id: '6m-16', text: 'PyTorch chuyên sâu: Custom Dataset, Data Augmentation, Logging với TensorBoard/WandB' }
+            ],
+            aiPrompt: 'So sánh SGD và Adam optimizer: khi nào nên dùng cái nào?'
+          },
+          {
+            id: '6m-m5',
+            period: 'Tháng 5',
+            title: 'Chuyên Sâu Computer Vision (CNN) & NLP / Transformer',
+            badge: 'CV & NLP',
+            color: 'rose',
+            goal: 'Nắm 2 mảng ứng dụng lớn nhất của Deep Learning hiện đại: Thị giác máy tính & Xử lý ngôn ngữ.',
+            example: 'Thực tế: Huấn luyện YOLOv8 phát hiện mũ bảo hiểm/biển báo HOẶC Fine-tune PhoBERT phân loại bình luận tiếng Việt.',
+            items: [
+              { id: '6m-17', text: 'Kiến trúc CNN kinh điển & hiện đại: ResNet (Skip Connection), EfficientNet, U-Net' },
+              { id: '6m-18', text: 'Object Detection thực tế: Cơ chế và huấn luyện YOLO trên tập dữ liệu tự gán nhãn' },
+              { id: '6m-19', text: 'Từ RNN/LSTM đến cơ chế Self-Attention & kiến trúc Transformer (Encoder/Decoder)' },
+              { id: '6m-20', text: 'Fine-tuning Pretrained Language Model (PhoBERT / BERT) & giới thiệu RAG với LLM' }
+            ],
+            aiPrompt: 'CNN và Transformer khác gì nhau? Giải thích cơ chế Attention dễ hiểu'
+          },
+          {
+            id: '6m-m6',
+            period: 'Tháng 6',
+            title: 'Capstone Project, FastAPI/Gradio Deploy & Chuẩn Bị Portfolio',
+            badge: 'Portfolio & Thực tập',
+            color: 'amber',
+            goal: 'Đưa mô hình AI từ Jupyter Notebook thành sản phẩm chạy thật cho người dùng cuối.',
+            example: 'Thực tế: Xây hệ thống AI hoàn chỉnh (Backend FastAPI + Frontend Web + Docker/HuggingFace) và viết README chuẩn kỹ sư.',
+            items: [
+              { id: '6m-21', text: 'Tối ưu tốc độ suy luận: ONNX Runtime, Quantization cơ bản để chạy mượt trên CPU' },
+              { id: '6m-22', text: 'Đóng gói mô hình thành REST API với FastAPI và giao diện Web (Gradio/Streamlit/HTML)' },
+              { id: '6m-23', text: 'Capstone Project: Giải quyết 1 bài toán thật (CV hoặc NLP/RAG), có đánh giá lỗi chi tiết' },
+              { id: '6m-24', text: 'Hoàn thiện GitHub Portfolio, viết blog kỹ thuật giải thích dự án để sẵn sàng apply thực tập' }
+            ],
+            aiPrompt: 'Sinh viên năm 1 cần chuẩn bị gì trong GitHub Portfolio để gây ấn tượng khi xin thực tập AI?'
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. DATA: CORE KNOWLEDGE CARDS + REAL-WORLD ANALOGIES + CODE
+    // =========================================================================
+    const KNOWLEDGE_CARDS = [
+      {
+        id: 'k-ml-vs-dl',
+        category: 'math',
+        tag: 'Tổng quan',
+        title: 'Machine Learning vs Deep Learning',
+        summary: 'ML là dạy máy học quy luật từ dữ liệu; DL là một nhánh của ML dùng mạng nơ-ron nhiều tầng để tự trích xuất đặc trưng phức tạp.',
+        analogy: 'Tưởng tượng bạn dạy em nhỏ nhận diện con mèo: Với ML truyền thống, bạn phải chỉ rõ "có tai nhọn, có ria, có đuôi dài" (tự tạo đặc trưng). Với DL, bạn chỉ cần cho xem 10.000 bức ảnh mèo, não (mạng nơ-ron) tự rút ra đặc điểm mà không cần bạn liệt kê.',
+        realWorld: 'ML mạnh trên dữ liệu bảng (dự đoán giá nhà, chấm điểm tín dụng). DL thống trị ảnh, âm thanh, văn bản (FaceID, ChatGPT, xe tự lái).',
+        code: `# ML (Scikit-learn): Tự chuẩn bị bảng đặc trưng X\nfrom sklearn.ensemble import RandomForestClassifier\nmodel = RandomForestClassifier().fit(X_train, y_train)\n\n# DL (PyTorch): Mạng nhiều tầng tự học đặc trưng\nimport torch.nn as nn\nnet = nn.Sequential(nn.Linear(784, 128), nn.ReLU(), nn.Linear(128, 10))`
+      },
+      {
+        id: 'k-linear-reg',
+        category: 'ml',
+        tag: 'Machine Learning',
+        title: 'Hồi Quy Tuyến Tính (Linear Regression)',
+        summary: 'Tìm đường thẳng (hoặc mặt phẳng) y = w·x + b khớp nhất với dữ liệu để dự đoán một con số liên tục.',
+        analogy: 'Giống như việc bạn đi thuê trọ quanh trường: thấy phòng 15m² giá 2.5tr, 20m² giá 3.2tr, 25m² giá 4.0tr. Bạn nhẩm ngay quy luật "cứ thêm 1m² thì thêm ~150k" để đoán giá phòng 22m².',
+        realWorld: 'Dự đoán doanh thu tháng tới, ước lượng giá nhà đất, dự báo lượng điện tiêu thụ theo nhiệt độ ngoài trời.',
+        code: `from sklearn.linear_model import LinearRegression\nX = [[15], [20], [25], [30]]  # Diện tích (m2)\ny = [2.5, 3.2, 4.0, 4.7]      # Giá thuê (triệu)\nmodel = LinearRegression().fit(X, y)\nprint("Phòng 22m2 dự đoán:", model.predict([[22]])[0])`
+      },
+      {
+        id: 'k-logistic-reg',
+        category: 'ml',
+        tag: 'Machine Learning',
+        title: 'Hồi Quy Logistic (Logistic Regression)',
+        summary: 'Dùng hàm Sigmoid để nén đầu ra về xác suất từ 0% đến 100%, giúp phân loại dữ liệu thành 2 nhóm (Có/Không).',
+        analogy: 'Như thầy giáo ước lượng khả năng bạn qua môn dựa trên số giờ học và điểm chuyên cần: nếu xác suất ≥ 50% thì xếp loại "Qua môn", ngược lại là "Cảnh báo học lại".',
+        realWorld: 'Lọc email Spam/Không Spam, phát hiện giao dịch thẻ ngân hàng gian lận, dự đoán bệnh nhân có nguy cơ tiểu đường hay không.',
+        code: `from sklearn.linear_model import LogisticRegression\n# [giờ_học, chuyên_cần] -> 0: Rớt, 1: Qua\nX = [[1, 3], [2, 5], [6, 8], [8, 9]]\ny = [0, 0, 1, 1]\nclf = LogisticRegression().fit(X, y)\nprint("Xác suất qua môn:", clf.predict_proba([[5, 8]])[0][1])`
+      },
+      {
+        id: 'k-rf-xgb',
+        category: 'ml',
+        tag: 'Machine Learning',
+        title: 'Decision Tree, Random Forest & XGBoost',
+        summary: 'Cây quyết định đặt chuỗi câu hỏi Có/Không. Random Forest gom hàng trăm cây bầu chọn; XGBoost xây cây nối tiếp để sửa lỗi của cây trước.',
+        analogy: 'Chọn quán ăn tối: 1 cây quyết định giống việc hỏi 1 đứa bạn. Random Forest là hỏi 100 người bạn độc lập rồi lấy số đông. XGBoost là đi ăn thử, ghi lại chỗ chưa ngon rồi lần sau chọn quán khắc phục đúng điểm đó.',
+        realWorld: 'Hệ thống chấm điểm tín dụng ngân hàng, dự đoán khách hàng hủy gói cước viễn thông, vũ khí số 1 cho dữ liệu dạng bảng Excel/SQL.',
+        code: `from sklearn.ensemble import RandomForestClassifier\nrf = RandomForestClassifier(n_estimators=100, random_state=42)\nrf.fit(X_train, y_train)\nprint("Độ chính xác:", rf.score(X_test, y_test))`
+      },
+      {
+        id: 'k-kmeans',
+        category: 'ml',
+        tag: 'Machine Learning',
+        title: 'Phân Cụm K-Means (Unsupervised Learning)',
+        summary: 'Học không giám sát: Tự động gom dữ liệu chưa có nhãn thành K nhóm có đặc điểm giống nhau nhất.',
+        analogy: 'Bạn đổ một rổ bi đủ màu và kích thước ra bàn mà không ai bảo tên loại bi, bạn tự chia thành 3 đống: bi to, bi vừa, bi nhỏ dựa vào độ gần giống nhau.',
+        realWorld: 'Phân nhóm khách hàng Shopee (khách VIP, khách săn sale, khách mới), gom nhóm bài báo theo chủ đề, nén màu hình ảnh.',
+        code: `from sklearn.cluster import KMeans\nkmeans = KMeans(n_clusters=3, random_state=0).fit(X_customers)\nlabels = kmeans.labels_  # Nhóm 0, 1 hoặc 2 cho từng khách hàng`
+      },
+      {
+        id: 'k-gd',
+        category: 'math',
+        tag: 'Toán & Tối ưu',
+        title: 'Gradient Descent (Hạ Dốc Theo Đạo Hàm)',
+        summary: 'Thuật toán tối ưu cốt lõi giúp mô hình tự cập nhật trọng số từng bước nhỏ theo hướng giảm sai số (Loss) nhanh nhất.',
+        analogy: 'Bạn bị bịt mắt đứng trên đỉnh núi sương mù và muốn xuống thung lũng thấp nhất. Bạn dùng chân cảm nhận độ dốc (Đạo hàm) rồi bước xuống hướng dốc nhất. Bước quá lớn (Learning rate cao) sẽ bị vọt qua thung lũng; bước quá nhỏ thì đi mãi không tới.',
+        realWorld: 'Là "động cơ" đằng sau hầu hết mô hình ML & DL, từ Linear Regression đến huấn luyện GPT/Gemini (dưới dạng cải tiến như AdamW).',
+        code: `# Minh họa 1 bước Gradient Descent thuần Python\nw, lr = 0.0, 0.01\nfor epoch in range(100):\n    grad = compute_gradient(w, X, y)  # Tính độ dốc\n    w = w - lr * grad                 # Bước ngược chiều dốc`
+      },
+      {
+        id: 'k-overfit',
+        category: 'eval',
+        tag: 'Đánh giá & Tối ưu',
+        title: 'Overfitting vs Underfitting & Train/Val/Test',
+        summary: 'Underfitting là học quá sơ sài (đoán sai cả lúc luyện lẫn lúc thi). Overfitting là "học tủ" thuộc lòng dữ liệu huấn luyện nhưng gặp dữ liệu mới thì sai bét.',
+        analogy: 'Ôn thi Giải tích: Underfitting là chưa đọc sách nên làm bài tập cũng sai. Overfitting là học thuộc lòng đáp án 50 đề cũ mà không hiểu cách giải — vào phòng thi đổi số liệu là "đứng hình".',
+        realWorld: 'Luôn chia dữ liệu làm 3 phần: Train (ôn tập), Validation (thi thử để chỉnh mô hình), Test (thi thật, tuyệt đối không cho mô hình thấy trước).',
+        code: `from sklearn.model_selection import train_test_split\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.2, random_state=42\n)`
+      },
+      {
+        id: 'k-metrics',
+        category: 'eval',
+        tag: 'Đánh giá & Tối ưu',
+        title: 'Precision, Recall & F1-Score',
+        summary: 'Đừng chỉ nhìn Accuracy! Khi dữ liệu mất cân bằng (VD: 99% không bệnh, 1% có bệnh), cần Precision (báo đúng bao nhiêu) và Recall (bắt sót bao nhiêu).',
+        analogy: 'Chuông báo cháy: Recall cao nghĩa là có cháy thật thì nhất định phải kêu (không bỏ sót). Precision cao nghĩa là mỗi lần kêu thì đúng là có cháy thật (không báo giả làm phiền). F1-Score là trung bình điều hòa cân bằng cả hai.',
+        realWorld: 'Chẩn đoán ung thư ưu tiên Recall cực cao (thà kiểm tra kỹ còn hơn bỏ sót bệnh nhân). Lọc email Spam ưu tiên Precision cao (tránh đẩy nhầm email học bổng vào mục rác).',
+        code: `from sklearn.metrics import classification_report\nprint(classification_report(y_test, y_pred))`
+      },
+      {
+        id: 'k-nn-backprop',
+        category: 'dl',
+        tag: 'Deep Learning',
+        title: 'Mạng Nơ-ron (MLP) & Backpropagation',
+        summary: 'Nhiều lớp nơ-ron nối tiếp + hàm kích hoạt phi tuyến (ReLU). Backpropagation dùng quy tắc dây chuyền (Chain Rule) tính lỗi ngược từ cuối về đầu để sửa từng trọng số.',
+        analogy: 'Giống một dây chuyền nấu ăn 3 khâu (sơ chế -> ướp -> nấu). Khi khách chê món mặn (Loss), bếp trưởng truy ngược lỗi về từng khâu để biết ai cho thừa muối và điều chỉnh lại lượng gia vị cho lần nấu sau.',
+        realWorld: 'Nền móng của mọi hệ thống Deep Learning hiện đại: nhận diện giọng nói, dịch thuật, dự báo chuỗi thời gian và hệ thống gợi ý TikTok/YouTube.',
+        code: `import torch.nn as nn\nclass SimpleMLP(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.net = nn.Sequential(\n            nn.Linear(10, 64), nn.ReLU(),\n            nn.Dropout(0.2), nn.Linear(64, 2)\n        )\n    def forward(self, x): return self.net(x)`
+      },
+      {
+        id: 'k-cnn',
+        category: 'dl',
+        tag: 'Deep Learning',
+        title: 'Mạng Tích Chập CNN (Computer Vision)',
+        summary: 'Dùng các bộ lọc nhỏ (Kernel) trượt trên bức ảnh để học từ đường nét đơn giản (cạnh, góc) ở lớp đầu đến vật thể hoàn chỉnh (mắt, mặt, xe cộ) ở lớp sâu.',
+        analogy: 'Như bạn cầm kính lúp soi qua bức tranh: tầng 1 thấy các nét cong thẳng, tầng 2 ghép thành tai/mắt/mũi, tầng 3 nhận ra ngay đó là khuôn mặt con chó hay con mèo — dù nó nằm ở góc trái hay góc phải ảnh.',
+        realWorld: 'Mở khóa khuôn mặt FaceID, đọc biển số xe tự động ở bãi giữ xe, phát hiện khối u trên ảnh X-quang, nhận diện sâu bệnh lá cây.',
+        code: `import torch.nn as nn\nconv_block = nn.Sequential(\n    nn.Conv2d(3, 32, kernel_size=3, padding=1),\n    nn.ReLU(),\n    nn.MaxPool2d(2)  # Giảm kích thước ảnh đi một nửa\n)`
+      },
+      {
+        id: 'k-transformer',
+        category: 'dl',
+        tag: 'Deep Learning',
+        title: 'Transformer & Cơ Chế Self-Attention',
+        summary: 'Kiến trúc đột phá đằng sau ChatGPT, Gemini và PhoBERT. Self-Attention giúp mô hình hiểu mối liên hệ giữa mọi từ trong câu cùng lúc mà không cần đọc tuần tự từng từ.',
+        analogy: 'Đọc câu: "Con mèo không qua đường vì NÓ quá mệt." Não bạn lập tức tô sáng mối liên kết giữa từ "NÓ" và "Con mèo" (chứ không phải "đường"). Self-Attention làm chính xác việc tô sáng ngữ cảnh đó bằng toán học!',
+        realWorld: 'Trợ lý AI (Gemini, GPT), dịch máy chính xác ngữ cảnh, tóm tắt văn bản pháp lý, tạo ảnh/video AI và tìm kiếm ngữ nghĩa.',
+        code: `# Dùng mô hình Transformer có sẵn với Hugging Face\nfrom transformers import pipeline\nclf = pipeline("sentiment-analysis")\nprint(clf("Khóa học Machine Learning này rất dễ hiểu!"))`
+      },
+      {
+        id: 'k-transfer',
+        category: 'dl',
+        tag: 'Deep Learning',
+        title: 'Transfer Learning (Học Chuyển Giao)',
+        summary: 'Tận dụng mô hình đã được Google/Meta huấn luyện trên hàng triệu dữ liệu, rồi chỉ tinh chỉnh (Fine-tune) lớp cuối cho bài toán riêng của bạn.',
+        analogy: 'Một người đã biết lái xe máy thành thạo sẽ chỉ mất 1-2 ngày để học lái xe tay côn, thay vì học giữ thăng bằng lại từ đầu như trẻ con. Sinh viên năm 1 dùng Transfer Learning sẽ có mô hình cực xịn chỉ với vài trăm ảnh và Google Colab miễn phí!',
+        realWorld: 'Fine-tune ResNet50 phân loại rác tái chế, Fine-tune YOLOv8 nhận diện vật thể trong nhà máy, Fine-tune PhoBERT phân loại review tiếng Việt.',
+        code: `import torchvision.models as models\nimport torch.nn as nn\nmodel = models.resnet18(weights="DEFAULT")\n# Đổi lớp cuối cho bài toán 5 loại hoa quả của riêng bạn\nmodel.fc = nn.Linear(model.fc.in_features, 5)`
+      }
+    ];
+
+    // =========================================================================
+    // 3. DATA: 6 PRACTICAL PROJECTS FOR 1ST-YEAR STUDENTS
+    // =========================================================================
+    const PROJECTS = [
+      {
+        level: 'Dễ • Tuần 3–4',
+        track: 'ML Cơ bản',
+        title: 'Dự Đoán Giá Phòng Trọ Sinh Viên',
+        desc: 'Thu thập hoặc dùng dữ liệu giá trọ (diện tích, khoảng cách tới trường, có điều hòa/gác xép) để dự đoán giá thuê hợp lý.',
+        stack: ['Python', 'Pandas', 'Scikit-learn', 'Streamlit'],
+        outcome: 'Web nhập thông số phòng -> trả về mức giá ước lượng giúp tân sinh viên tránh thuê hớ.',
+        aiPrompt: 'Hướng dẫn từng bước làm dự án Dự đoán giá phòng trọ bằng Scikit-learn cho người mới'
+      },
+      {
+        level: 'Dễ • Tuần 4–5',
+        track: 'ML + NLP cơ bản',
+        title: 'Phân Loại Cảm Xúc Bình Luận Shopee/TikTok',
+        desc: 'Dùng TF-IDF kết hợp Logistic Regression hoặc Naive Bayes để tự động gắn nhãn đánh giá sản phẩm là Tích cực / Tiêu cực / Trung tính.',
+        stack: ['Scikit-learn', 'TF-IDF', 'Underthesea', 'Gradio'],
+        outcome: 'Công cụ dán danh sách review -> vẽ biểu đồ tỷ lệ khen/chê tự động cho chủ shop.',
+        aiPrompt: 'Làm sao xử lý tiếng Việt và làm bài toán phân loại cảm xúc bình luận bằng ML?'
+      },
+      {
+        level: 'Trung bình • Tuần 7–8',
+        track: 'Deep Learning (CV)',
+        title: 'Nhận Diện Bệnh Lá Cây / Phân Loại Rác Qua Ảnh',
+        desc: 'Áp dụng Transfer Learning (ResNet18 hoặc MobileNetV2) trên tập ảnh thực tế để phân loại chính xác trên 90% chỉ trong 15 phút train trên Colab.',
+        stack: ['PyTorch', 'Torchvision', 'Google Colab', 'Gradio'],
+        outcome: 'Ứng dụng tải ảnh từ điện thoại lên web -> AI báo tên bệnh/loại rác và gợi ý xử lý.',
+        aiPrompt: 'Cách dùng Transfer Learning với PyTorch để phân loại ảnh trên Google Colab?'
+      },
+      {
+        level: 'Trung bình • Tháng 4',
+        track: 'ML Thực chiến',
+        title: 'Hệ Thống Gợi Ý Phim / Khóa Học Cá Nhân Hóa',
+        desc: 'Xây dựng bộ lọc cộng tác (Collaborative Filtering) và độ tương đồng Cosine Similarity giống cách Netflix và YouTube gợi ý nội dung.',
+        stack: ['NumPy', 'Scikit-learn', 'Cosine Similarity', 'FastAPI'],
+        outcome: 'Chọn 1 bộ phim/môn học bạn thích -> hệ thống gợi ý 5 lựa chọn sát gu nhất.',
+        aiPrompt: 'Cosine Similarity trong hệ thống gợi ý hoạt động như thế nào?'
+      },
+      {
+        level: 'Khá • Tháng 5',
+        track: 'Computer Vision (YOLO)',
+        title: 'Cảnh Báo Buồn Ngủ Khi Học Bài Qua Webcam',
+        desc: 'Kết hợp phát hiện khuôn mặt/mắt thời gian thực (MediaPipe/YOLOv8) để phát hiện nhắm mắt quá 2 giây hoặc ngáp nhiều và phát âm thanh nhắc nhở.',
+        stack: ['OpenCV', 'YOLOv8 / MediaPipe', 'PyTorch', 'Python'],
+        outcome: 'Ứng dụng chạy mượt ngay trên laptop sinh viên, rất ấn tượng khi demo bảo vệ đồ án!',
+        aiPrompt: 'Cần học những kiến thức gì để làm app cảnh báo buồn ngủ qua webcam bằng AI?'
+      },
+      {
+        level: 'Portfolio • Tháng 6',
+        track: 'NLP / LLM (RAG)',
+        title: 'Trợ Lý AI Hỏi Đáp Đề Cương & Slide Môn Học',
+        desc: 'Xây hệ thống RAG (Retrieval-Augmented Generation): tải PDF giáo trình Giải tích/C++ lên, chuyển thành Vector Embedding để AI trả lời chuẩn xác theo sách.',
+        stack: ['Sentence-Transformers', 'FAISS', 'FastAPI', 'Gemini API'],
+        outcome: 'Sản phẩm thực tế giải quyết đúng nỗi đau ôn thi của sinh viên và cực đẹp để đưa vào CV.',
+        aiPrompt: 'RAG (Retrieval-Augmented Generation) là gì và cách xây 1 chatbot đọc file PDF môn học?'
+      }
+    ];
+
+    // =========================================================================
+    // 4. DATA: 10 PRACTICAL QUIZ QUESTIONS
+    // =========================================================================
+    const QUIZ_DATA = [
+      {
+        topic: 'Khái niệm cơ bản',
+        q: 'Điểm khác biệt lớn nhất giữa Machine Learning truyền thống và Deep Learning là gì?',
+        options: [
+          'Deep Learning luôn chạy nhanh hơn trên mọi loại dữ liệu',
+          'Deep Learning dùng mạng nơ-ron nhiều tầng để tự động trích xuất đặc trưng (feature), còn ML thường cần con người thiết kế đặc trưng thủ công',
+          'Machine Learning không cần dùng đến dữ liệu huấn luyện',
+          'Deep Learning chỉ dùng được cho bài toán dự đoán số liệu bảng Excel'
+        ],
+        correct: 1,
+        explain: 'Chính xác! Trong ML truyền thống, kỹ sư phải tự tạo các cột đặc trưng (Feature Engineering). Deep Learning tự học các đặc trưng từ thấp đến cao trực tiếp từ ảnh, âm thanh, văn bản.'
+      },
+      {
+        topic: 'Overfitting',
+        q: 'Mô hình của bạn đạt độ chính xác 99.5% trên tập Train nhưng chỉ đạt 61% trên tập Test. Hiện tượng này gọi là gì và cách khắc phục?',
+        options: [
+          'Underfitting — cần tăng thêm nhiều lớp nơ-ron hơn nữa',
+          'Overfitting — cần thêm dữ liệu, dùng Regularization (L2/Dropout) hoặc giảm độ phức tạp mô hình',
+          'Gradient Explosion — cần tăng Learning Rate lên gấp 10 lần',
+          'Mô hình đã hoàn hảo, có thể đem đi triển khai ngay'
+        ],
+        correct: 1,
+        explain: 'Đúng rồi! Đây là dấu hiệu kinh điển của Overfitting ("học tủ" tập Train). Cách trị hiệu quả là thêm dữ liệu/Data Augmentation, dùng Dropout, Weight Decay (L2) hoặc Early Stopping.'
+      },
+      {
+        topic: 'Thước đo đánh giá',
+        q: 'Bạn làm AI sàng lọc bệnh ung thư (chỉ 1% người khám thực sự mắc bệnh). Tại sao chỉ nhìn Accuracy 99% là rất nguy hiểm?',
+        options: [
+          'Vì Accuracy quá khó tính bằng Python',
+          'Vì một mô hình "lười" đoán TẤT CẢ mọi người đều khỏe mạnh cũng đạt 99% Accuracy nhưng bỏ sót 100% bệnh nhân (Recall = 0%)',
+          'Vì Accuracy chỉ dùng cho bài toán hồi quy tuyến tính',
+          'Vì mô hình cần đạt đúng 100% mới chạy được'
+        ],
+        correct: 1,
+        explain: 'Chuẩn xác! Với dữ liệu mất cân bằng nặng, luôn phải kiểm tra Recall, Precision và F1-Score thay vì chỉ nhìn Accuracy.'
+      },
+      {
+        topic: 'Gradient Descent',
+        q: 'Trong thuật toán Gradient Descent, điều gì thường xảy ra nếu bạn đặt Learning Rate (tốc độ học) quá lớn?',
+        options: [
+          'Mô hình hội tụ ngay lập tức sau 1 bước với sai số bằng 0',
+          'Bước nhảy quá lớn làm giá trị Loss dao động mạnh hoặc tăng vọt (phân kỳ), không tìm được đáy tối ưu',
+          'Máy tính sẽ tự động chuyển sang dùng Random Forest',
+          'Dữ liệu đầu vào sẽ tự động bị xóa bớt'
+        ],
+        correct: 1,
+        explain: 'Đúng! Learning Rate quá lớn giống như bước quá dài khiến bạn nhảy vọt qua đáy thung lũng. Ngược lại, Learning Rate quá nhỏ thì mô hình học rất chậm.'
+      },
+      {
+        topic: 'Dữ liệu bảng',
+        q: 'Với dữ liệu dạng bảng (CSV/Excel có khoảng 10.000 dòng, ví dụ dự đoán giá nhà hoặc rủi ro tín dụng), thuật toán nào thường là lựa chọn mạnh và thực tế nhất để thử đầu tiên?',
+        options: [
+          'Mạng tích chập CNN 100 lớp',
+          'Các thuật toán cây nâng cao như Random Forest, XGBoost hoặc LightGBM',
+          'Mạng Transformer giống GPT',
+          'Chỉ dùng K-Means Clustering'
+        ],
+        correct: 1,
+        explain: 'Rất chuẩn! Trên dữ liệu bảng cỡ nhỏ và vừa, Gradient Boosted Trees (XGBoost, LightGBM, CatBoost) thường cho độ chính xác cao hơn, nhanh hơn và dễ tinh chỉnh hơn Deep Learning.'
+      },
+      {
+        topic: 'Deep Learning',
+        q: 'Tại sao mạng nơ-ron nhiều lớp bắt buộc phải có hàm kích hoạt phi tuyến (như ReLU, Sigmoid) giữa các lớp Linear?',
+        options: [
+          'Để làm code dài hơn và chuyên nghiệp hơn',
+          'Vì nếu không có hàm phi tuyến, xếp chồng 100 lớp tuyến tính về mặt toán học vẫn chỉ tương đương 1 lớp tuyến tính duy nhất, không học được quan hệ phức tạp',
+          'Để giảm dung lượng file dữ liệu CSV',
+          'Vì PyTorch không hỗ trợ phép nhân ma trận'
+        ],
+        correct: 1,
+        explain: 'Tuyệt vời! Đây là câu hỏi phỏng vấn thực tập AI rất hay gặp. Tổ hợp tuyến tính của các hàm tuyến tính vẫn là tuyến tính — hàm kích hoạt phi tuyến (như ReLU) giúp mạng bẻ cong không gian để học dữ liệu phức tạp.'
+      },
+      {
+        topic: 'Computer Vision',
+        q: 'Bạn là sinh viên năm 1, chỉ có 400 bức ảnh chụp 4 loại bệnh lá cây và dùng Google Colab miễn phí. Chiến lược nào thông minh nhất?',
+        options: [
+          'Tự thiết kế mạng CNN 50 lớp và huấn luyện lại từ đầu (from scratch)',
+          'Dùng Transfer Learning: lấy mô hình Pretrained (như ResNet18/MobileNet) đã học trên ImageNet rồi Fine-tune trên 400 ảnh của bạn',
+          'Bỏ cuộc vì bắt buộc phải có 1 triệu ảnh mới làm được DL',
+          'Dùng Linear Regression trực tiếp lên từng pixel ảnh'
+        ],
+        correct: 1,
+        explain: 'Chính xác! Transfer Learning là "vũ khí bí mật" của dân thực chiến, giúp đạt độ chính xác cao dù tập dữ liệu nhỏ và phần cứng khiêm tốn.'
+      },
+      {
+        topic: 'Data Leakage',
+        q: 'Khi chuẩn hóa dữ liệu (StandardScaler: tính trung bình & độ lệch chuẩn), thứ tự nào là ĐÚNG để tránh rò rỉ dữ liệu (Data Leakage)?',
+        options: [
+          'Chuẩn hóa toàn bộ dữ liệu trước rồi mới chia Train và Test',
+          'Chia tập Train và Test trước -> chỉ fit StandardScaler trên tập Train -> sau đó dùng thông số đó transform cả Train và Test',
+          'Chỉ chuẩn hóa tập Test, giữ nguyên tập Train',
+          'Không bao giờ cần chuẩn hóa dữ liệu trong ML'
+        ],
+        correct: 1,
+        explain: 'Xuất sắc! Nếu bạn fit scaler trên toàn bộ dữ liệu trước khi chia, thông tin thống kê của tập Test đã bị "lộ" vào quá trình huấn luyện (Data Leakage), làm kết quả đánh giá bị ảo.'
+      },
+      {
+        topic: 'NLP & Transformer',
+        q: 'Cơ chế cốt lõi giúp kiến trúc Transformer (đằng sau GPT, Gemini, BERT) vượt trội hơn RNN/LSTM truyền thống trong xử lý ngôn ngữ dài là gì?',
+        options: [
+          'Self-Attention: cho phép mô hình nhìn và liên kết trực tiếp mọi từ trong câu song song cùng lúc',
+          'Loại bỏ hoàn toàn phép nhân ma trận',
+          'Chỉ đọc 3 từ cuối cùng của câu',
+          'Chuyển toàn bộ văn bản thành ảnh đen trắng'
+        ],
+        correct: 0,
+        explain: 'Chính xác! Cơ chế Self-Attention giúp xử lý song song cực nhanh trên GPU và giữ được ngữ cảnh xa trong đoạn văn dài mà không bị "quên" như RNN.'
+      },
+      {
+        topic: 'Học không giám sát',
+        q: 'Bài toán nào sau đây thuộc nhóm Học Không Giám Sát (Unsupervised Learning)?',
+        options: [
+          'Dự đoán điểm thi cuối kỳ từ số giờ học',
+          'Phân loại ảnh chó và mèo từ bộ ảnh đã gán nhãn sẵn',
+          'Tự động gom 50.000 khách hàng thành 4 nhóm hành vi mua sắm mà chưa có nhãn nhóm trước',
+          'Nhận diện biển số xe máy'
+        ],
+        correct: 2,
+        explain: 'Đúng rồi! Học không giám sát (như K-Means, PCA) làm việc với dữ liệu chưa có nhãn đáp án (y) để tự tìm cấu trúc hoặc gom nhóm ẩn bên trong dữ liệu.'
+      }
+    ];
+
+    // =========================================================================
+    // 5. BUILT-IN SMART LOCAL ML/DL AI TUTOR KNOWLEDGE ENGINE
+    // =========================================================================
+    const AI_KB = [
+      {
+        keywords: ['ml', 'dl', 'khac', 'khác', 'so sanh', 'phân biệt', 'phan biet', 'machine learning', 'deep learning'],
+        title: 'Phân biệt Machine Learning (ML) và Deep Learning (DL)',
+        answer: `**1. Mối quan hệ:** Deep Learning (Học sâu) thực chất là **một nhánh con** nằm bên trong Machine Learning (Học máy).\n\n**2. Điểm khác biệt cốt lõi:**\n- **Machine Learning truyền thống** (Linear Regression, Random Forest, XGBoost): Con người cần chuẩn bị và chọn lọc đặc trưng (ví dụ: diện tích, số phòng, khoảng cách). Chạy rất nhanh trên CPU, cực mạnh với **dữ liệu dạng bảng (Excel/CSV)** cỡ nhỏ và vừa.\n- **Deep Learning** (CNN, RNN, Transformer): Dùng mạng nơ-ron nhiều tầng để **tự động học đặc trưng** từ dữ liệu thô. Cần nhiều dữ liệu hơn và GPU, nhưng thống trị mảng **Hình ảnh, Âm thanh, Văn bản và Video**.\n\n**3. Ví dụ dễ hiểu:** Để nhận diện quả táo, ML cần bạn nhập bảng số liệu (màu sắc, cân nặng, đường kính); còn DL chỉ cần bạn đưa ảnh chụp quả táo vào là tự nhận ra!\n\n👉 *Lời khuyên cho SV năm 1:* Hãy học ML trước (Scikit-learn) để hiểu tư duy dữ liệu, rồi mới lên DL (PyTorch).`
+      },
+      {
+        keywords: ['overfitting', 'overfit', 'underfitting', 'học tủ', 'hoc tu', 'chống overfitting', 'dropout', 'regularization'],
+        title: 'Overfitting & Underfitting là gì? Cách khắc phục',
+        answer: `**Hiểu qua ví dụ ôn thi đại học:**\n- **Underfitting (Học quá sơ sài):** Bạn mới đọc lướt 5 trang sách -> làm bài tập ở nhà cũng sai, đi thi cũng sai.\n- **Overfitting (Học tủ / Học vẹt):** Bạn học thuộc lòng từng con số của 10 đề cũ (Train 99%) nhưng không hiểu bản chất -> vào phòng thi đổi đề là rớt (Test 60%).\n- **Good Fit (Học hiểu bản chất):** Làm tốt cả bài tập ở nhà lẫn đề thi mới!\n\n**5 cách khắc phục Overfitting thực tế nhất:**\n1. **Thêm dữ liệu** (hoặc dùng *Data Augmentation*: xoay, lật, cắt ảnh để nhân bản dữ liệu).\n2. **Regularization (L1/L2 Weight Decay):** Phạt các trọng số quá lớn để mô hình không "cố uốn éo" theo nhiễu.\n3. **Dropout (trong DL):** Tắt ngẫu nhiên 20–50% nơ-ron mỗi lượt học để mạng không ỷ lại vào vài nơ-ron cố định.\n4. **Early Stopping:** Dừng huấn luyện ngay khi sai số trên tập Validation bắt đầu tăng trở lại.\n5. **Giảm độ phức tạp mô hình** (giảm độ sâu cây Decision Tree hoặc số lớp mạng).`
+      },
+      {
+        keywords: ['gradient descent', 'gradient', 'đạo hàm', 'dao ham', 'learning rate', 'tối ưu', 'toi uu', 'adam', 'sgd'],
+        title: 'Gradient Descent & Optimizer (SGD vs Adam)',
+        answer: `**Bản chất Gradient Descent:**\nTưởng tượng bạn bị bịt mắt đứng trên sườn núi (hàm Loss) và muốn tìm xuống **thung lũng thấp nhất** (sai số nhỏ nhất). Tại vị trí đang đứng, bạn tính **đạo hàm (Gradient)** để biết hướng nào đang dốc lên, rồi bước một bước nhỏ **ngược chiều đạo hàm**:\n\`w_mới = w_cũ - learning_rate * đạo_hàm\`\n\n**Learning Rate (α) quan trọng thế nào?**\n- Quá nhỏ (0.00001): Đi từng milimet -> học mãi không xong.\n- Quá lớn (1.0): Bước dài quá -> nhảy vọt qua thung lũng, Loss tăng vọt.\n\n**SGD vs Adam (Nên dùng cái nào?):**\n- **Adam / AdamW:** Là lựa chọn **mặc định tốt nhất cho 90% bài toán Deep Learning** (nhanh, tự điều chỉnh tốc độ học cho từng tham số).\n- **SGD + Momentum:** Thường được dân chuyên dùng khi tinh chỉnh mạng CNN (như ResNet) để đạt độ tổng quát hóa tối đa.\n\n💡 *Bạn có thể qua tab **Phòng Thí Nghiệm** ngay trên web này để tự tay kéo thanh Learning Rate và xem Gradient Descent chạy trực tiếp!*`
+      },
+      {
+        keywords: ['2 tháng', '6 tháng', '2 thang', '6 thang', 'lộ trình', 'lo trinh', 'nên chọn', 'nen chon', 'sinh viên năm 1', 'năm 1'],
+        title: 'SV năm 1 nên chọn lộ trình 2 tháng hay 6 tháng?',
+        answer: `**Gợi ý chọn nhanh cho Sinh viên năm 1:**\n- Chọn **Lộ trình 2 Tháng (Cấp tốc)** nếu bạn muốn: nhanh chóng hiểu bức tranh toàn cảnh, có ngay 1–2 sản phẩm chạy thật (như web dự đoán giá phòng trọ, web nhận diện ảnh) để tham gia CLB, Hackathon hoặc tạo động lực học tiếp.\n- Chọn **Lộ trình 6 Tháng (Chuyên sâu)** nếu bạn muốn: xây gốc Toán + Code + PyTorch cực chắc song song với các môn Giải tích/Đại số/C++ trên trường, làm được dự án Capstone xịn để **xin thực tập AI từ năm 2**.\n\n**Chiến thuật kết hợp thông minh nhất:** Đi theo **2 tháng đầu** để thấy AI thú vị và làm được sản phẩm ngay -> sau đó đào sâu tiếp **Tháng 3–6** (XGBoost, tự code Backprop, YOLO/Transformer, FastAPI). Không bị nản vì lý thuyết suông mà vẫn cực vững gốc!`
+      },
+      {
+        keywords: ['toán', 'toan', 'giải tích', 'đại số', 'xác suất', 'giai tich', 'dai so', 'xac suat', 'math'],
+        title: 'Học ML/DL cần những phần Toán nào của Năm 1?',
+        answer: `Tin vui cho SV năm 1: **Bạn không cần học hết toàn bộ Toán đại học mới bắt đầu code AI!** Chỉ cần tập trung đúng 3 mảng sau:\n\n1. **Đại số tuyến tính (Linear Algebra):** Vector, Ma trận, phép nhân ma trận (Dot product) — dùng để biểu diễn dữ liệu ảnh/văn bản và tính toán song song trong mạng nơ-ron.\n2. **Giải tích (Calculus):** Đạo hàm riêng (Partial Derivatives) và Quy tắc dây chuyền (Chain Rule) — đây chính là linh hồn của thuật toán **Backpropagation** và **Gradient Descent**.\n3. **Xác suất & Thống kê:** Trung bình (Mean), Phương sai (Variance), Phân phối chuẩn, Định lý Bayes và Cross-Entropy — dùng để đo sai số và đánh giá độ tin cậy của mô hình.\n\n*Mẹo học:* Học toán theo kiểu **Just-in-time** — đụng đến thuật toán nào thì mở đúng phần toán đó ra đối chiếu sẽ nhớ lâu gấp 5 lần!`
+      },
+      {
+        keywords: ['cnn', 'transformer', 'attention', 'rnn', 'lstm', 'nlp', 'computer vision', 'hình ảnh', 'văn bản'],
+        title: 'So sánh CNN, RNN và Transformer (Attention)',
+        answer: `Ba kiến trúc "huyền thoại" của Deep Learning:\n\n- **CNN (Convolutional Neural Network):** Chuyên trị **Hình ảnh & Video**. Hoạt động như kính lúp quét qua các vùng ảnh gần nhau để nhận diện cạnh, hình khối, khuôn mặt, vật thể (ResNet, YOLO).\n- **RNN / LSTM:** Chuyên trị **Chuỗi tuần tự** (âm thanh, chuỗi thời gian, văn bản ngắn). Đọc từng từ một từ trái sang phải -> nhược điểm là chậm và hay "quên" thông tin ở đầu đoạn văn dài.\n- **Transformer (Self-Attention):** "Ông vua" hiện đại đằng sau **Gemini, ChatGPT, BERT, ViT**. Thay vì đọc từng từ, cơ chế **Self-Attention** cho phép mọi từ trong câu liên kết trực tiếp với nhau cùng lúc để hiểu ngữ cảnh sâu sắc và huấn luyện song song siêu nhanh trên GPU.\n\n👉 *Thực tế hiện nay:* Ảnh thì dùng CNN (YOLO/ResNet) hoặc Vision Transformer; Văn bản/Chatbot thì 99% dùng Transformer!`
+      },
+      {
+        keywords: ['laptop', 'gpu', 'colab', 'máy yếu', 'may yeu', 'cấu hình', 'cau hinh', 'phần cứng'],
+        title: 'Laptop yếu / không có card rời có học được ML & DL không?',
+        answer: `**Hoàn toàn HỌC ĐƯỢC 100%!** Sinh viên năm 1 chưa cần mua laptop gaming hay card RTX đắt tiền đâu nhé:\n\n1. **Với Machine Learning (Scikit-learn, XGBoost):** Laptop văn phòng RAM 8GB chạy mượt mà trên CPU.\n2. **Với Deep Learning (PyTorch, CNN, Fine-tune):** Bạn dùng các nền tảng **Cloud GPU miễn phí** ngay trên trình duyệt:\n   - **Google Colab:** Miễn phí GPU Tesla T4 (15GB VRAM) — đủ train ResNet, YOLO, PhoBERT thoải mái.\n   - **Kaggle Notebooks:** Cho miễn phí tới **30 giờ GPU/tuần** (T4 x2 hoặc P100) và có sẵn hàng chục nghìn bộ dữ liệu sạch!\n\nChỉ cần máy có kết nối mạng ổn định và trình duyệt Chrome/Edge là bạn đã có "siêu máy tính" miễn phí để thực hành rồi.`
+      },
+      {
+        keywords: ['backprop', 'backpropagation', 'relu', 'sigmoid', 'softmax', 'hàm kích hoạt', 'activation', 'loss'],
+        title: 'Backpropagation & Các Hàm Kích Hoạt (ReLU, Sigmoid, Softmax)',
+        answer: `**1. Backpropagation (Lan truyền ngược):**\nKhi mạng nơ-ron dự đoán sai so với đáp án thật, ta tính được mức độ sai số (**Loss**). Backpropagation dùng quy tắc đạo hàm hợp (Chain Rule) đi ngược từ lớp cuối về lớp đầu để tính xem **mỗi trọng số w đã gây ra bao nhiêu phần lỗi**, từ đó cập nhật lại \`w\` để lần sau đoán đúng hơn.\n\n**2. 3 Hàm kích hoạt (Activation) bắt buộc phải nhớ:**\n- **ReLU** (\`max(0, x)\`): Dùng cho hầu hết các **lớp ẩn (hidden layers)** vì đơn giản, tính nhanh và hạn chế triệt tiêu đạo hàm.\n- **Sigmoid** (đưa về 0 → 1): Dùng ở lớp cuối cho bài toán **phân loại nhị phân** (Có/Không, Spam/Thường).\n- **Softmax** (tổng xác suất các lớp = 100%): Dùng ở lớp cuối cho bài toán **phân loại nhiều lớp** (Mèo/Chó/Chim/Cá).`
+      },
+      {
+        keywords: ['transfer learning', 'fine-tune', 'pretrained', 'resnet', 'yolo', 'huggingface', 'dự án', 'project', 'rag'],
+        title: 'Transfer Learning & Cách làm Dự Án Thực Tế nhanh gọn',
+        answer: `**Transfer Learning là gì?**\nThay vì bắt mạng nơ-ron học nhìn ảnh từ con số 0 (cần hàng triệu ảnh và nhiều ngày train), bạn tải về mô hình đã được huấn luyện sẵn (**Pretrained** như ResNet18, YOLOv8, PhoBERT) rồi chỉ huấn luyện lại lớp cuối trên tập dữ liệu nhỏ của riêng bạn.\n\n**Quy trình 4 bước làm dự án AI thực tế cho SV năm 1:**\n1. **Chọn bài toán gần gũi:** VD: Dự đoán giá trọ (ML), Phân loại bệnh lá cây (CNN), Chatbot hỏi đáp PDF đề cương (RAG).\n2. **Lấy dữ liệu:** Tìm trên Kaggle, Roboflow (cho ảnh) hoặc tự thu thập 300–500 mẫu sạch.\n3. **Train trên Google Colab:** Dùng Scikit-learn (ML) hoặc PyTorch/Ultralytics/HuggingFace (DL).\n4. **Đóng gói Demo:** Dùng **Gradio** (chỉ 10 dòng Python!) và đẩy lên **Hugging Face Spaces** để lấy link gửi bạn bè hoặc gắn vào CV!`
+      },
+      {
+        keywords: ['pytorch', 'tensorflow', 'scikit', 'sklearn', 'thư viện', 'thu vien', 'framework', 'code'],
+        title: 'Nên học PyTorch hay TensorFlow? Bộ thư viện chuẩn',
+        answer: `**Bộ 4 thư viện "vàng" cho người mới năm 2026:**\n1. **NumPy & Pandas:** Xử lý ma trận và bảng dữ liệu.\n2. **Scikit-learn:** Số 1 cho Machine Learning cổ điển (cực dễ học, API thống nhất: \`.fit()\`, \`.predict()\`).\n3. **PyTorch:** Lựa chọn **số 1 hiện nay cho Deep Learning** (chiếm ưu thế tuyệt đối trong nghiên cứu, đại học và phần lớn dự án AI mới). Code tự nhiên như Python thuần và rất dễ debug.\n4. **Hugging Face Transformers + Gradio:** Dùng mô hình AI hiện đại (LLM/Vision) và tạo giao diện web demo chỉ trong vài phút.\n\n\`\`\`python\n# Khuôn mẫu 4 dòng của Scikit-learn\nfrom sklearn.ensemble import RandomForestRegressor\nmodel = RandomForestRegressor()\nmodel.fit(X_train, y_train)\npreds = model.predict(X_test)\n\`\`\``
+      },
+      {
+        keywords: ['xgboost', 'lightgbm', 'random forest', 'linear regression', 'decision tree', 'khi nào dùng', 'khi nao dung', 'chọn thuật toán'],
+        title: 'Khi nào dùng thuật toán ML nào?',
+        answer: `**Bảng chọn nhanh thuật toán Machine Learning:**\n- **Cần dự đoán con số liên tục** (giá nhà, điểm số, doanh thu):\n  - Dữ liệu đơn giản, cần giải thích rõ ràng → **Linear Regression**.\n  - Dữ liệu bảng phức tạp, nhiều cột phi tuyến → **Random Forest** hoặc **XGBoost / LightGBM**.\n- **Cần phân loại nhãn** (Spam/Không, Qua/Rớt, 5 loại bệnh):\n  - Baseline nhanh, nhẹ → **Logistic Regression**.\n  - Dữ liệu bảng muốn độ chính xác cao nhất → **XGBoost / LightGBM / CatBoost**.\n- **Dữ liệu chưa có nhãn** (gom nhóm khách hàng): → **K-Means** hoặc **DBSCAN**.\n- **Dữ liệu là Ảnh / Video / Âm thanh / Văn bản dài:** → Chuyển sang **Deep Learning** (CNN, YOLO, Transformer).`
+      },
+      {
+        keywords: ['bias', 'variance', 'tradeoff', 'precision', 'recall', 'f1', 'accuracy', 'cosine', 'similarity'],
+        title: 'Bias-Variance Tradeoff & Các Thước Đo Đánh Giá',
+        answer: `**1. Bias–Variance Tradeoff (Đánh đổi Độ lệch – Phương sai):**\n- **Bias cao (Underfitting):** Mô hình quá đơn giản, đoán lệch xa mục tiêu ngay cả trên dữ liệu đã học (giống bắn cung các mũi tên tụm lại một chỗ nhưng lệch xa tâm bia).\n- **Variance cao (Overfitting):** Mô hình quá nhạy cảm với từng điểm nhiễu (mũi tên bắn tung tóe mỗi lúc một nơi khi đổi tập dữ liệu).\n\n**2. Precision, Recall & F1-Score:**\n- **Precision:** Trong các ca AI báo "Có", bao nhiêu % là đúng thật? (Tránh báo giả).\n- **Recall:** Trong tất cả các ca thực tế là "Có", AI tìm ra được bao nhiêu %? (Tránh bỏ sót).\n- **F1-Score:** Điểm cân bằng giữa Precision và Recall.\n\n**3. Cosine Similarity (trong Hệ thống gợi ý & RAG):** Đo góc giữa 2 vector — góc càng nhỏ (gần 1) thì 2 bộ phim hoặc 2 đoạn văn bản càng giống nhau về ngữ nghĩa!`
+      },
+      {
+        keywords: ['portfolio', 'cv', 'thực tập', 'thuc tap', 'github', 'phỏng vấn', 'phong van'],
+        title: 'Chuẩn bị GitHub Portfolio AI cho Sinh viên Năm 1–2',
+        answer: `Để nổi bật khi xin thực tập AI dù mới năm 1–2, nhà tuyển dụng không cần bạn có 20 repo nhỏ lẻ mà cần **2–3 dự án chất lượng**:\n\n1. **Giải quyết vấn đề thật** (tránh chỉ copy lại bài Titanic hay MNIST mặc định).\n2. **README.md trình bày như kỹ sư:** Có ảnh/GIF demo chạy thật, kiến trúc giải pháp, bảng so sánh thử nghiệm (Baseline vs Mô hình cải tiến) và phân tích những ca mô hình đoán sai.\n3. **Có link Demo chạy trực tiếp:** Deploy miễn phí trên Hugging Face Spaces (Gradio/Streamlit) để HR hoặc Tech Lead bấm vào test ngay trong 10 giây.\n4. **Hiểu sâu từng dòng code mình viết:** Nắm chắc tại sao chọn Loss đó, tại sao chọn F1 thay vì Accuracy, và cách bạn xử lý Overfitting.`
+      }
+    ];
+
+    // =========================================================================
+    // 6. APP STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'mldl_studio_state_v1';
+    let appState = {
+      activeTab: 'roadmap',
+      activeTrack: '2m',
+      completed: {},
+      knowledgeCat: 'all',
+      knowledgeQuery: '',
+      quizIndex: 0,
+      quizScore: 0,
+      quizAnswered: false,
+      apiKey: '',
+      chatHistory: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.completed) appState.completed = parsed.completed;
+          if (parsed.activeTrack === '2m' || parsed.activeTrack === '6m') appState.activeTrack = parsed.activeTrack;
+          if (typeof parsed.apiKey === 'string') appState.apiKey = parsed.apiKey;
+        }
+      } catch (e) { /* sandbox storage fallback */ }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          completed: appState.completed,
+          activeTrack: appState.activeTrack,
+          apiKey: appState.apiKey
+        }));
+      } catch (e) { /* ignore */ }
+    }
+
+    // =========================================================================
+    // 7. DYNAMIC ISLAND TOAST
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg, type = 'success') {
+      const island = document.getElementById('toast-island');
+      const dot = document.getElementById('toast-dot');
+      const text = document.getElementById('toast-msg');
+      text.textContent = msg;
+      dot.className = 'w-2 h-2 rounded-full shrink-0 ' + (
+        type === 'error' ? 'bg-rose-400' : type === 'info' ? 'bg-cyan-400' : 'bg-emerald-400'
+      );
+      island.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => island.classList.remove('show'), 2600);
+    }
+
+    // =========================================================================
+    // 8. TAB NAVIGATION
+    // =========================================================================
+    function switchTab(tabId) {
+      appState.activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = isActive
+          ? 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm flex items-center gap-1.5'
+          : 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5';
+      });
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = isActive
+          ? 'mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-semibold bg-indigo-50 text-indigo-700 flex items-center gap-2'
+          : 'mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2';
+      });
+      document.getElementById('mobile-menu').classList.add('hidden');
+
+      if (tabId === 'playground') {
+        requestAnimationFrame(() => {
+          resizeGDCanvas();
+          drawGD();
+        });
+      }
+      if (tabId === 'ai-tutor') {
+        const chatBox = document.getElementById('chat-messages');
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+    }
+
+    function askAIFromAnywhere(promptText) {
+      switchTab('ai-tutor');
+      const input = document.getElementById('chat-input');
+      input.value = promptText;
+      handleChatSubmit(promptText);
+    }
+
+    // =========================================================================
+    // 9. RENDER ROADMAP
+    // =========================================================================
+    const COLOR_MAP = {
+      indigo: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+      emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      teal: 'bg-teal-50 text-teal-700 border-teal-200',
+      violet: 'bg-violet-50 text-violet-700 border-violet-200',
+      rose: 'bg-rose-50 text-rose-700 border-rose-200',
+      amber: 'bg-amber-50 text-amber-700 border-amber-200'
+    };
+
+    function renderRoadmap() {
+      const track = ROADMAPS[appState.activeTrack];
+      const container = document.getElementById('roadmap-container');
+      const btn2m = document.getElementById('btn-track-2m');
+      const btn6m = document.getElementById('btn-track-6m');
+
+      if (appState.activeTrack === '2m') {
+        btn2m.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition bg-indigo-600 text-white shadow';
+        btn6m.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white';
+      } else {
+        btn6m.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition bg-indigo-600 text-white shadow';
+        btn2m.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white';
+      }
+
+      let totalItems = 0;
+      let doneItems = 0;
+
+      container.innerHTML = track.phases.map((phase, idx) => {
+        const phaseTotal = phase.items.length;
+        const phaseDone = phase.items.filter(it => appState.completed[it.id]).length;
+        totalItems += phaseTotal;
+        doneItems += phaseDone;
+        const phasePct = Math.round((phaseDone / phaseTotal) * 100);
+        const badgeCls = COLOR_MAP[phase.color] || COLOR_MAP.indigo;
+
+        const itemsHtml = phase.items.map(it => {
+          const checked = !!appState.completed[it.id];
+          return `
+            <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 cursor-pointer transition border border-transparent hover:border-slate-200">
+              <input type="checkbox" data-item-id="${it.id}" ${checked ? 'checked' : ''} class="roadmap-check mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0" />
+              <span class="text-sm leading-snug ${checked ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}">${it.text}</span>
+            </label>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">${phase.period}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeCls}">${phase.badge}</span>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">${phase.title}</h3>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs font-bold ${phasePct === 100 ? 'text-emerald-600' : 'text-slate-500'}">${phaseDone}/${phaseTotal} (${phasePct}%)</span>
+                <button data-ai-prompt="${phase.aiPrompt.replace(/"/g, '&quot;')}" class="ask-phase-ai px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold flex items-center gap-1 transition">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Hỏi AI
+                </button>
+              </div>
+            </div>
+
+            <p class="text-sm text-slate-600 mb-3"><strong>Mục tiêu:</strong> ${phase.goal}</p>
+            <div class="mb-4 px-3.5 py-2.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-xs text-amber-950 leading-relaxed">
+              <strong>💡 Áp dụng thực tế:</strong> ${phase.example.replace(/^Thực tế:\s*/i, '')}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+              ${itemsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const pct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+      document.getElementById('hero-progress-pct').textContent = pct + '%';
+      document.getElementById('hero-progress-count').textContent = `${doneItems}/${totalItems} mục`;
+      document.getElementById('hero-progress-bar').style.width = pct + '%';
+      document.getElementById('hero-hours-note').textContent = track.hoursNote;
+
+      document.getElementById('mobile-track-label').textContent = track.label;
+      document.getElementById('mobile-progress-pct').textContent = `${pct}% (${doneItems}/${totalItems})`;
+      document.getElementById('mobile-progress-bar').style.width = pct + '%';
+
+      // Bind checkboxes & AI buttons
+      container.querySelectorAll('.roadmap-check').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const id = e.target.dataset.itemId;
+          appState.completed[id] = e.target.checked;
+          saveState();
+          renderRoadmap();
+          showToast(e.target.checked ? 'Đã đánh dấu hoàn thành mục học!' : 'Đã bỏ đánh dấu mục học', 'info');
+        });
+      });
+      container.querySelectorAll('.ask-phase-ai').forEach(btn => {
+        btn.addEventListener('click', () => askAIFromAnywhere(btn.dataset.aiPrompt));
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 10. RENDER KNOWLEDGE BASE
+    // =========================================================================
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Đã sao chép code Python!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Đã sao chép code Python!');
+      } catch (e) {
+        showToast('Không thể tự động sao chép', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function renderKnowledge() {
+      const grid = document.getElementById('knowledge-grid');
+      const q = appState.knowledgeQuery.trim().toLowerCase();
+      const filtered = KNOWLEDGE_CARDS.filter(card => {
+        const matchCat = appState.knowledgeCat === 'all' || card.category === appState.knowledgeCat;
+        const matchQ = !q || (card.title + ' ' + card.summary + ' ' + card.analogy + ' ' + card.realWorld).toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">Không tìm thấy chủ đề phù hợp với từ khóa "<strong>${q}</strong>". Hãy thử hỏi trực tiếp Trợ lý AI!</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => `
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">${c.tag}</span>
+            <button data-ask="Giải thích thêm và cho ví dụ thực tế về: ${c.title}" class="k-ask-btn text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Hỏi sâu hơn
+            </button>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-1.5">${c.title}</h3>
+          <p class="text-sm text-slate-700 leading-relaxed mb-3">${c.summary}</p>
+
+          <div class="space-y-2.5 mb-4 text-xs leading-relaxed">
+            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/70 text-emerald-950">
+              <strong>🧠 Ví dụ đời thường:</strong> ${c.analogy}
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700">
+              <strong>🚀 Ứng dụng thực tế:</strong> ${c.realWorld}
+            </div>
+          </div>
+
+          <div class="mt-auto relative bg-slate-900 rounded-xl p-3.5 text-slate-100">
+            <button data-code-id="${c.id}" class="copy-code-btn absolute top-2.5 right-2.5 px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-[11px] font-medium text-slate-200 transition">
+              Copy
+            </button>
+            <pre class="text-[11.5px] leading-relaxed overflow-x-auto pr-12"><code>${c.code.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code></pre>
+          </div>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('.copy-code-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = KNOWLEDGE_CARDS.find(x => x.id === btn.dataset.codeId);
+          if (item) copyTextSafe(item.code);
+        });
+      });
+      grid.querySelectorAll('.k-ask-btn').forEach(btn => {
+        btn.addEventListener('click', () => askAIFromAnywhere(btn.dataset.ask));
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 11. RENDER PROJECTS
+    // =========================================================================
+    function renderProjects() {
+      const grid = document.getElementById('projects-grid');
+      grid.innerHTML = PROJECTS.map(p => `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">${p.level}</span>
+            <span class="text-[11px] font-bold text-indigo-600">${p.track}</span>
+          </div>
+          <h3 class="text-base font-bold text-slate-900 mb-2">${p.title}</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-3">${p.desc}</p>
+          <div class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100 text-xs text-indigo-950 mb-3.5 leading-relaxed">
+            <strong>Sản phẩm đầu ra:</strong> ${p.outcome}
+          </div>
+          <div class="flex flex-wrap gap-1.5 mb-4">
+            ${p.stack.map(s => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-mono font-medium">${s}</span>`).join('')}
+          </div>
+          <button data-proj-prompt="${p.aiPrompt}" class="proj-ai-btn mt-auto w-full py-2 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Hỏi AI lộ trình code dự án này
+          </button>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.proj-ai-btn').forEach(btn => {
+        btn.addEventListener('click', () => askAIFromAnywhere(btn.dataset.projPrompt));
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 12. INTERACTIVE PLAYGROUND: DEMO 1 (GRADIENT DESCENT) & DEMO 2 (NEURON)
+    // =========================================================================
+    let gdPoints = [];
+    let gdW = 0.0;
+    let gdB = 0.2;
+    let gdEpoch = 0;
+    let gdTimer = null;
+    let lossHistory = [];
+    let lossChart = null;
+
+    function initGDData() {
+      // Normalized x in [0, 1] representing area 12m2..40m2, y in [0, 1] representing price 1.5tr..6.5tr
+      gdPoints = [
+        { x: 0.12, y: 0.18 }, { x: 0.22, y: 0.28 }, { x: 0.30, y: 0.32 },
+        { x: 0.42, y: 0.48 }, { x: 0.55, y: 0.52 }, { x: 0.64, y: 0.68 },
+        { x: 0.76, y: 0.74 }, { x: 0.88, y: 0.86 }
+      ];
+      gdW = -0.2;
+      gdB = 0.85;
+      gdEpoch = 0;
+      lossHistory = [computeMSE()];
+      stopGD();
+      updateGDReadout();
+      drawGD();
+      updateLossChart();
+    }
+
+    function computeMSE() {
+      if (gdPoints.length === 0) return 0;
+      let sum = 0;
+      for (const p of gdPoints) {
+        const err = (gdW * p.x + gdB) - p.y;
+        sum += err * err;
+      }
+      return sum / gdPoints.length;
+    }
+
+    function stepGD() {
+      if (gdPoints.length === 0) return;
+      const lr = parseFloat(document.getElementById('lr-slider').value);
+      let dW = 0, dB = 0;
+      const n = gdPoints.length;
+      for (const p of gdPoints) {
+        const err = (gdW * p.x + gdB) - p.y;
+        dW += (2 / n) * err * p.x;
+        dB += (2 / n) * err;
+      }
+      gdW -= lr * dW;
+      gdB -= lr * dB;
+      gdEpoch += 1;
+      const mse = computeMSE();
+      lossHistory.push(mse);
+      if (lossHistory.length > 60) lossHistory.shift();
+      updateGDReadout();
+      drawGD();
+      updateLossChart();
+    }
+
+    function stopGD() {
+      if (gdTimer) {
+        clearInterval(gdTimer);
+        gdTimer = null;
+      }
+      const btn = document.getElementById('btn-gd-run');
+      if (btn) btn.innerHTML = '<i data-lucide="play" class="w-3.5 h-3.5"></i> Tự động học';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleGDRun() {
+      if (gdTimer) {
+        stopGD();
+        return;
+      }
+      const btn = document.getElementById('btn-gd-run');
+      btn.innerHTML = '<i data-lucide="pause" class="w-3.5 h-3.5"></i> Tạm dừng';
+      if (window.lucide) lucide.createIcons();
+      gdTimer = setInterval(() => {
+        stepGD();
+        if (gdEpoch >= 250 || computeMSE() < 0.0012) {
+          stopGD();
+          showToast('Mô hình đã hội tụ gần mức sai số tối ưu!');
+        }
+      }, 65);
+    }
+
+    function updateGDReadout() {
+      document.getElementById('gd-w').textContent = gdW.toFixed(2);
+      document.getElementById('gd-b').textContent = gdB.toFixed(2);
+      document.getElementById('gd-epoch').textContent = gdEpoch;
+      document.getElementById('gd-loss').textContent = computeMSE().toFixed(4);
+    }
+
+    function resizeGDCanvas() {
+      const canvas = document.getElementById('gd-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawGD() {
+      const canvas = document.getElementById('gd-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const ctx = canvas.getContext('2d');
+      const W = rect.width;
+      const H = rect.height;
+      const pad = 28;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Grid lines
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad + (H - 2 * pad) * (i / 4);
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
+        const x = pad + (W - 2 * pad) * (i / 4);
+        ctx.beginPath(); ctx.moveTo(x, pad); ctx.lineTo(x, H - pad); ctx.stroke();
+      }
+
+      // Axis labels
+      ctx.fillStyle = '#64748b';
+      ctx.font = '10px sans-serif';
+      ctx.fillText('Diện tích (m²) →', W - 95, H - 8);
+      ctx.fillText('↑ Giá (tr)', 8, 16);
+
+      const toX = nx => pad + nx * (W - 2 * pad);
+      const toY = ny => H - pad - ny * (H - 2 * pad);
+
+      // Residual error lines
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.35)';
+      ctx.setLineDash([3, 3]);
+      ctx.lineWidth = 1.5;
+      for (const p of gdPoints) {
+        const predY = gdW * p.x + gdB;
+        ctx.beginPath();
+        ctx.moveTo(toX(p.x), toY(p.y));
+        ctx.lineTo(toX(p.x), toY(Math.max(0, Math.min(1, predY))));
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Regression Line
+      ctx.strokeStyle = '#4f46e5';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(toX(0), toY(gdB));
+      ctx.lineTo(toX(1), toY(gdW * 1 + gdB));
+      ctx.stroke();
+
+      // Points
+      for (const p of gdPoints) {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(toX(p.x), toY(p.y), 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+    }
+
+    function updateLossChart() {
+      const ctx = document.getElementById('loss-chart');
+      if (!ctx || typeof Chart === 'undefined') return;
+      const labels = lossHistory.map((_, i) => i);
+      if (!lossChart) {
+        lossChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: 'MSE Loss',
+              data: lossHistory,
+              borderColor: '#e11d48',
+              backgroundColor: 'rgba(225, 29, 72, 0.1)',
+              fill: true,
+              tension: 0.25,
+              pointRadius: 0,
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { display: false },
+              y: { beginAtZero: true, ticks: { font: { size: 10 }, maxTicksLimit: 4 } }
+            }
+          }
+        });
+      } else {
+        lossChart.data.labels = labels;
+        lossChart.data.datasets[0].data = lossHistory;
+        lossChart.update();
+      }
+    }
+
+    // Demo 2: Single Neuron Simulator
+    function updateNeuronDemo() {
+      const x1 = parseFloat(document.getElementById('nn-x1').value);
+      const x2 = parseFloat(document.getElementById('nn-x2').value);
+      const x3 = parseFloat(document.getElementById('nn-x3').value);
+
+      document.getElementById('nn-x1-label').textContent = x1 + ' giờ';
+      document.getElementById('nn-x2-label').textContent = x2 + ' / 10';
+      document.getElementById('nn-x3-label').textContent = x3 + ' bài';
+      document.getElementById('nn-x1-txt').textContent = x1;
+      document.getElementById('nn-x2-txt').textContent = x2;
+      document.getElementById('nn-x3-txt').textContent = x3;
+
+      const z = (x1 * 0.45) + (x2 * 0.35) + (x3 * 0.50) - 6.2;
+      const prob = 1 / (1 + Math.exp(-z));
+      const pct = (prob * 100).toFixed(1);
+
+      document.getElementById('nn-z-val').textContent = z.toFixed(2);
+      document.getElementById('nn-prob-val').textContent = pct + '%';
+      document.getElementById('nn-big-pct').textContent = pct + '%';
+      document.getElementById('nn-meter').style.width = pct + '%';
+
+      const box = document.getElementById('nn-result-box');
+      const badge = document.getElementById('nn-badge');
+      const bigPct = document.getElementById('nn-big-pct');
+      const meter = document.getElementById('nn-meter');
+      const advice = document.getElementById('nn-advice');
+
+      if (prob >= 0.75) {
+        box.className = 'rounded-xl p-4 border transition-all mb-4 bg-emerald-50 border-emerald-200';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white';
+        badge.textContent = 'QUA MÔN CAO';
+        bigPct.className = 'text-3xl font-extrabold text-emerald-700';
+        meter.className = 'h-full bg-emerald-500 rounded-full transition-all duration-200';
+        advice.textContent = 'Tín hiệu kích hoạt mạnh! Duy trì nhịp học này nhé.';
+      } else if (prob >= 0.45) {
+        box.className = 'rounded-xl p-4 border transition-all mb-4 bg-amber-50 border-amber-200';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-white';
+        badge.textContent = 'MẤP MÉ 50/50';
+        bigPct.className = 'text-3xl font-extrabold text-amber-700';
+        meter.className = 'h-full bg-amber-500 rounded-full transition-all duration-200';
+        advice.textContent = 'Cần tăng thêm số bài tập thực hành hoặc giờ tự học!';
+      } else {
+        box.className = 'rounded-xl p-4 border transition-all mb-4 bg-rose-50 border-rose-200';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-600 text-white';
+        badge.textContent = 'NGUY CƠ RỚT CAO';
+        bigPct.className = 'text-3xl font-extrabold text-rose-700';
+        meter.className = 'h-full bg-rose-500 rounded-full transition-all duration-200';
+        advice.textContent = 'Báo động! Neuron chưa đủ ngưỡng kích hoạt để qua môn.';
+      }
+    }
+
+    // =========================================================================
+    // 13. QUIZ ENGINE
+    // =========================================================================
+    function renderQuiz() {
+      const qObj = QUIZ_DATA[appState.quizIndex];
+      document.getElementById('quiz-score-badge').textContent = `${appState.quizScore} / ${QUIZ_DATA.length}`;
+      document.getElementById('quiz-progress-text').textContent = `Câu ${appState.quizIndex + 1} / ${QUIZ_DATA.length}`;
+      document.getElementById('quiz-topic-tag').textContent = qObj.topic;
+      document.getElementById('quiz-question').textContent = qObj.q;
+
+      const optWrap = document.getElementById('quiz-options');
+      const expBox = document.getElementById('quiz-explanation');
+      const nextBtn = document.getElementById('btn-quiz-next');
+
+      expBox.classList.add('hidden');
+      nextBtn.classList.add('hidden');
+      appState.quizAnswered = false;
+
+      optWrap.innerHTML = qObj.options.map((opt, idx) => `
+        <button data-idx="${idx}" class="quiz-opt-btn w-full text-left px-4 py-3 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-sm text-slate-800 font-medium transition flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${String.fromCharCode(65 + idx)}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('');
+
+      optWrap.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (appState.quizAnswered) return;
+          appState.quizAnswered = true;
+          const chosen = parseInt(btn.dataset.idx, 10);
+          const isRight = chosen === qObj.correct;
+          if (isRight) appState.quizScore += 1;
+          document.getElementById('quiz-score-badge').textContent = `${appState.quizScore} / ${QUIZ_DATA.length}`;
+
+          optWrap.querySelectorAll('.quiz-opt-btn').forEach((b, i) => {
+            b.disabled = true;
+            if (i === qObj.correct) {
+              b.className = 'quiz-opt-btn w-full text-left px-4 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-sm text-emerald-950 font-semibold flex items-start gap-3';
+            } else if (i === chosen && !isRight) {
+              b.className = 'quiz-opt-btn w-full text-left px-4 py-3 rounded-xl border-2 border-rose-400 bg-rose-50 text-sm text-rose-950 font-medium flex items-start gap-3';
+            } else {
+              b.className = 'quiz-opt-btn w-full text-left px-4 py-3 rounded-xl border border-slate-200 opacity-60 text-sm text-slate-600 flex items-start gap-3';
+            }
+          });
+
+          expBox.className = isRight
+            ? 'rounded-xl p-4 text-sm leading-relaxed mb-5 bg-emerald-50 border border-emerald-200 text-emerald-950'
+            : 'rounded-xl p-4 text-sm leading-relaxed mb-5 bg-rose-50 border border-rose-200 text-rose-950';
+          expBox.innerHTML = `<strong>${isRight ? '✅ Chính xác!' : '❌ Chưa đúng rồi!'}</strong> ${qObj.explain}`;
+          expBox.classList.remove('hidden');
+
+          nextBtn.textContent = appState.quizIndex < QUIZ_DATA.length - 1 ? 'Câu tiếp theo →' : 'Xem tổng kết điểm';
+          nextBtn.classList.remove('hidden');
+        });
+      });
+    }
+
+    // =========================================================================
+    // 14. AI TUTOR CHAT ENGINE (SMART LOCAL + OPTIONAL GEMINI API)
+    // =========================================================================
+    function formatMarkdownSimple(md) {
+      let html = md
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      // Code blocks
+      html = html.replace(/```(\w*)\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>');
+      // Inline code
+      html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+      // Bold
+      html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      // Italic
+      html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      // Line breaks
+      html = html.replace(/\n/g, '<br>');
+      return html;
+    }
+
+    function appendChatMessage(role, content, isLoading = false) {
+      const box = document.getElementById('chat-messages');
+      const wrap = document.createElement('div');
+      wrap.className = role === 'user' ? 'flex justify-end' : 'flex justify-start items-start gap-2.5';
+
+      if (role === 'user') {
+        wrap.innerHTML = `
+          <div class="max-w-[85%] sm:max-w-[75%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-indigo-600 text-white text-sm leading-relaxed shadow-sm">
+            ${content.replace(/</g, '&lt;')}
+          </div>
+        `;
+      } else {
+        wrap.innerHTML = `
+          <div class="w-8 h-8 rounded-xl bg-slate-900 text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="bot" class="w-4 h-4"></i>
+          </div>
+          <div class="chat-bubble-ai max-w-[88%] sm:max-w-[80%] px-4 py-3 rounded-2xl rounded-tl-sm bg-white border border-slate-200 text-slate-800 text-sm leading-relaxed shadow-sm">
+            ${isLoading ? '<span class="text-slate-400 italic">Đang suy nghĩ...</span>' : formatMarkdownSimple(content)}
+          </div>
+        `;
+      }
+      box.appendChild(wrap);
+      box.scrollTop = box.scrollHeight;
+      if (window.lucide) lucide.createIcons();
+      return wrap;
+    }
+
+    function queryLocalAI(question) {
+      const q = question.toLowerCase();
+      let bestMatch = null;
+      let bestScore = 0;
+
+      for (const item of AI_KB) {
+        let score = 0;
+        for (const kw of item.keywords) {
+          if (q.includes(kw)) score += kw.length > 4 ? 3 : 2;
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          bestMatch = item;
+        }
+      }
+
+      if (bestMatch && bestScore >= 2) {
+        return `**${bestMatch.title}**\n\n${bestMatch.answer}`;
+      }
+
+      // Helpful fallback with structured guidance
+      return `Mình đã nhận câu hỏi của bạn về: **"${question}"**.\n\nỞ **Chế độ AI Nội Bộ**, mình trả lời sâu nhất cho các chủ đề cốt lõi như:\n- **So sánh:** ML vs DL, CNN vs RNN vs Transformer, SGD vs Adam, Random Forest vs XGBoost\n- **Khái niệm & Toán:** Overfitting/Underfitting, Gradient Descent, Backpropagation, ReLU/Sigmoid/Softmax, Precision/Recall/F1, Bias-Variance, Toán năm 1 cần học gì\n- **Thực chiến:** Lộ trình 2 tháng vs 6 tháng, Transfer Learning, RAG, Laptop yếu dùng Google Colab, làm GitHub Portfolio.\n\n💡 *Mẹo:* Bạn có thể bấm nút **"Cài đặt Gemini API"** ở góc trên phải để dán API key miễn phí nếu muốn hỏi đáp mở rộng bất kỳ câu hỏi nào hoặc nhờ viết/sửa code Python trực tiếp nhé!`;
+    }
+
+    async function queryGeminiAPI(question) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
+      const systemText = 'Bạn là Gia sư AI chuyên dạy Machine Learning và Deep Learning cho sinh viên đại học năm 1 tại Việt Nam. Hãy trả lời bằng tiếng Việt rõ ràng, thân thiện, có ví dụ thực tế dễ hiểu và đoạn code Python ngắn gọn (Scikit-learn/PyTorch) khi cần thiết.';
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemText }] },
+          contents: [{ role: 'user', parts: [{ text: question }] }]
+        })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error('Empty response');
+      return text;
+    }
+
+    async function handleChatSubmit(customText) {
+      const input = document.getElementById('chat-input');
+      const text = (typeof customText === 'string' ? customText : input.value).trim();
+      if (!text) return;
+      input.value = '';
+
+      appendChatMessage('user', text);
+      const loadingEl = appendChatMessage('ai', '', true);
+
+      try {
+        let reply;
+        if (appState.apiKey) {
+          try {
+            reply = await queryGeminiAPI(text);
+          } catch (apiErr) {
+            reply = queryLocalAI(text) + '\n\n*(Lưu ý: Không gọi được Gemini API — đã tự động chuyển về AI Nội Bộ. Bạn kiểm tra lại API Key trong Cài đặt nhé!)*';
+          }
+        } else {
+          await new Promise(r => setTimeout(r, 260));
+          reply = queryLocalAI(text);
+        }
+        loadingEl.querySelector('.chat-bubble-ai').innerHTML = formatMarkdownSimple(reply);
+      } catch (e) {
+        loadingEl.querySelector('.chat-bubble-ai').innerHTML = formatMarkdownSimple(queryLocalAI(text));
+      }
+      const box = document.getElementById('chat-messages');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function updateAIModeBadge() {
+      const badge = document.getElementById('ai-mode-badge');
+      if (appState.apiKey) {
+        badge.textContent = 'Gemini API Đã Kết Nối';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/30 text-indigo-200 border border-indigo-400/40';
+      } else {
+        badge.textContent = 'AI Nội Bộ Sẵn Sàng';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+      }
+    }
+
+    function initChatWelcome() {
+      const box = document.getElementById('chat-messages');
+      box.innerHTML = '';
+      appendChatMessage('ai', 'Chào bạn! 👋 Mình là **Gia Sư AI về Machine Learning & Deep Learning**.\n\nBạn có thể hỏi mình bất kỳ thắc mắc nào về **lộ trình 2 tháng / 6 tháng**, giải thích thuật toán bằng **ví dụ đời thường**, cách học Toán năm 1 cho AI, hoặc gợi ý **dự án thực tế** để làm trên Google Colab.\n\nHãy bấm vào một câu gợi ý phía trên hoặc gõ câu hỏi của bạn bên dưới nhé!');
+    }
+
+    // =========================================================================
+    // 15. INITIALIZATION & EVENT LISTENERS
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+
+      // Nav tabs
+      document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('btn-mobile-menu').addEventListener('click', () => {
+        document.getElementById('mobile-menu').classList.toggle('hidden');
+      });
+      document.getElementById('btn-open-ai-quick').addEventListener('click', () => switchTab('ai-tutor'));
+
+      // Roadmap track switch & reset
+      document.getElementById('btn-track-2m').addEventListener('click', () => {
+        appState.activeTrack = '2m';
+        saveState();
+        renderRoadmap();
+      });
+      document.getElementById('btn-track-6m').addEventListener('click', () => {
+        appState.activeTrack = '6m';
+        saveState();
+        renderRoadmap();
+      });
+      document.getElementById('btn-reset-progress').addEventListener('click', () => {
+        const track = ROADMAPS[appState.activeTrack];
+        track.phases.forEach(p => p.items.forEach(it => delete appState.completed[it.id]));
+        saveState();
+        renderRoadmap();
+        showToast('Đã đặt lại tiến độ lộ trình hiện tại', 'info');
+      });
+
+      // Knowledge search & filters
+      document.getElementById('knowledge-search').addEventListener('input', (e) => {
+        appState.knowledgeQuery = e.target.value;
+        renderKnowledge();
+      });
+      document.querySelectorAll('.k-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.knowledgeCat = btn.dataset.cat;
+          document.querySelectorAll('.k-filter-btn').forEach(b => {
+            b.className = b.dataset.cat === appState.knowledgeCat
+              ? 'k-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white shadow-sm'
+              : 'k-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50';
+          });
+          renderKnowledge();
+        });
+      });
+
+      // Playground Demo 1 events
+      document.getElementById('lr-slider').addEventListener('input', (e) => {
+        document.getElementById('lr-val').textContent = parseFloat(e.target.value).toFixed(3);
+      });
+      document.getElementById('btn-gd-run').addEventListener('click', toggleGDRun);
+      document.getElementById('btn-gd-step').addEventListener('click', () => {
+        stopGD();
+        stepGD();
+      });
+      document.getElementById('btn-gd-reset').addEventListener('click', () => {
+        initGDData();
+        showToast('Đã khôi phục dữ liệu mẫu phòng trọ', 'info');
+      });
+      document.getElementById('gd-canvas').addEventListener('click', (e) => {
+        const canvas = e.currentTarget;
+        const rect = canvas.getBoundingClientRect();
+        const pad = 28;
+        const nx = (e.clientX - rect.left - pad) / (rect.width - 2 * pad);
+        const ny = (rect.height - pad - (e.clientY - rect.top)) / (rect.height - 2 * pad);
+        if (nx >= 0.02 && nx <= 0.98 && ny >= 0.02 && ny <= 0.98) {
+          gdPoints.push({ x: nx, y: ny });
+          updateGDReadout();
+          drawGD();
+        }
+      });
+      window.addEventListener('resize', () => {
+        if (appState.activeTab === 'playground') {
+          resizeGDCanvas();
+          drawGD();
+        }
+      });
+
+      // Playground Demo 2 events
+      ['nn-x1', 'nn-x2', 'nn-x3'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateNeuronDemo);
+      });
+
+      // Quiz events
+      document.getElementById('btn-quiz-next').addEventListener('click', () => {
+        if (appState.quizIndex < QUIZ_DATA.length - 1) {
+          appState.quizIndex += 1;
+          renderQuiz();
+        } else {
+          const pct = Math.round((appState.quizScore / QUIZ_DATA.length) * 100);
+          showToast(`Hoàn thành Quiz! Bạn đạt ${appState.quizScore}/${QUIZ_DATA.length} (${pct}%)`);
+          appState.quizIndex = 0;
+          appState.quizScore = 0;
+          renderQuiz();
+        }
+      });
+      document.getElementById('btn-quiz-restart').addEventListener('click', () => {
+        appState.quizIndex = 0;
+        appState.quizScore = 0;
+        renderQuiz();
+        showToast('Đã làm mới bài kiểm tra!', 'info');
+      });
+
+      // AI Chat events
+      document.getElementById('chat-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleChatSubmit();
+      });
+      document.querySelectorAll('.prompt-chip').forEach(chip => {
+        chip.addEventListener('click', () => handleChatSubmit(chip.textContent));
+      });
+      document.getElementById('btn-ai-clear').addEventListener('click', () => {
+        initChatWelcome();
+        showToast('Đã xóa lịch sử hội thoại', 'info');
+      });
+
+      // API Key modal events
+      const modalApi = document.getElementById('modal-api');
+      document.getElementById('btn-ai-settings').addEventListener('click', () => {
+        document.getElementById('input-api-key').value = appState.apiKey || '';
+        modalApi.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-api').addEventListener('click', () => modalApi.classList.add('hidden'));
+      document.getElementById('btn-save-api').addEventListener('click', () => {
+        appState.apiKey = document.getElementById('input-api-key').value.trim();
+        saveState();
+        updateAIModeBadge();
+        modalApi.classList.add('hidden');
+        showToast(appState.apiKey ? 'Đã lưu Gemini API Key!' : 'Đã chuyển về Chế độ AI Nội Bộ');
+      });
+      document.getElementById('btn-clear-api').addEventListener('click', () => {
+        appState.apiKey = '';
+        document.getElementById('input-api-key').value = '';
+        saveState();
+        updateAIModeBadge();
+        modalApi.classList.add('hidden');
+        showToast('Đã xóa API Key, dùng AI Nội Bộ', 'info');
+      });
+
+      // Initial renders
+      renderRoadmap();
+      renderKnowledge();
+      renderProjects();
+      initGDData();
+      updateNeuronDemo();
+      renderQuiz();
+      updateAIModeBadge();
+      initChatWelcome();
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
