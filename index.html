@@ -81,6 +81,16 @@
     .range-slider {
       accent-color: #4f46e5;
     }
+    button {
+      transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -106,46 +116,61 @@
       </div>
 
       <!-- Desktop Nav Tabs -->
-      <nav class="hidden md:flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl" aria-label="Điều hướng chính">
-        <button data-tab="roadmap" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
-          Lộ Trình 2T & 6T
+      <nav class="hidden lg:flex items-center gap-0.5 bg-slate-100/90 p-1 rounded-xl" aria-label="Điều hướng chính">
+        <button data-tab="roadmap" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-indigo-700 shadow-sm whitespace-nowrap">
+          Lộ Trình 2·3·6T
         </button>
-        <button data-tab="knowledge" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all">
-          Kiến Thức & Ví Dụ
+        <button data-tab="knowledge" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap">
+          Kiến Thức
         </button>
-        <button data-tab="playground" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all">
-          Phòng Thí Nghiệm
+        <button data-tab="playground" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap">
+          Lab Thực Hành
         </button>
-        <button data-tab="projects" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all">
-          Dự Án Thực Tế
+        <button data-tab="projects" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap">
+          Dự Án & Nghề AI
         </button>
-        <button data-tab="quiz" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all">
-          Quiz Nhanh
+        <button data-tab="discipline" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap flex items-center gap-1">
+          <i data-lucide="flame" class="w-3.5 h-3.5 text-orange-500"></i>
+          Kỷ Luật & Sáng Tạo
         </button>
-        <button data-tab="ai-tutor" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
-          <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i>
+        <button data-tab="quiz" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap">
+          Quiz
+        </button>
+        <button data-tab="ai-tutor" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1 whitespace-nowrap">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-600"></i>
           Trợ Lý AI
         </button>
       </nav>
 
       <!-- Right Actions -->
-      <div class="flex items-center gap-2">
-        <button id="btn-open-ai-quick" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 transition">
-          <i data-lucide="message-square-code" class="w-3.5 h-3.5"></i>
-          Hỏi AI ngay
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-header-streak" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 text-xs font-bold border border-orange-200 transition" title="Chuỗi ngày kỷ luật thép">
+          <i data-lucide="flame" class="w-3.5 h-3.5 text-orange-500"></i>
+          <span id="header-streak-val">0 ngày</span>
         </button>
-        <button id="btn-mobile-menu" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Mở menu">
+        <button id="btn-open-translator" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold border border-emerald-200 transition" title="Dịch Tiếng Anh AI cho mức 3.5 IELTS">
+          <i data-lucide="languages" class="w-3.5 h-3.5"></i>
+          <span>Dịch EN→VI</span>
+        </button>
+        <button id="btn-open-ai-quick" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 transition">
+          <i data-lucide="message-square-code" class="w-3.5 h-3.5"></i>
+          Hỏi AI
+        </button>
+        <button id="btn-mobile-menu" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Mở menu">
           <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
       </div>
     </div>
 
     <!-- Mobile Dropdown Menu -->
-    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 shadow-lg">
-      <button data-tab="roadmap" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-semibold bg-indigo-50 text-indigo-700">Lộ Trình 2 Tháng & 6 Tháng</button>
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 shadow-lg">
+      <button data-tab="roadmap" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-semibold bg-indigo-50 text-indigo-700">Lộ Trình 2, 3 & 6 Tháng (PTIT)</button>
       <button data-tab="knowledge" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Kiến Thức Cốt Lõi & Ví Dụ Thực Tế</button>
       <button data-tab="playground" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Phòng Thí Nghiệm Trực Quan</button>
-      <button data-tab="projects" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Dự Án Thực Tế SV Năm 1</button>
+      <button data-tab="projects" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Dự Án Thực Tế & Định Hướng Nghề AI</button>
+      <button data-tab="discipline" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-orange-700 hover:bg-orange-50 flex items-center gap-2">
+        <i data-lucide="flame" class="w-4 h-4"></i> Kỷ Luật Thép & Phòng Sáng Tạo
+      </button>
       <button data-tab="quiz" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Quiz Kiểm Tra Nhanh</button>
       <button data-tab="ai-tutor" class="mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-indigo-700 hover:bg-indigo-50 flex items-center gap-2">
         <i data-lucide="sparkles" class="w-4 h-4"></i> Trợ Lý AI Hỏi Đáp ML/DL
@@ -171,17 +196,24 @@
           <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-5">
             Chọn tốc độ phù hợp với lịch học đại học của bạn: <strong>Lộ trình 2 tháng cấp tốc</strong> để nhanh chóng xây dựng dự án đầu tay, hoặc <strong>Lộ trình 6 tháng bài bản</strong> để vững Toán, vững Code và sẵn sàng đi thực tập AI.
           </p>
-          <div class="flex flex-wrap items-center gap-3">
-            <div class="inline-flex bg-slate-800/90 p-1 rounded-xl border border-slate-700">
-              <button id="btn-track-2m" class="px-4 py-2 rounded-lg text-sm font-semibold transition bg-indigo-600 text-white shadow">
-                Lộ trình 2 Tháng (Cấp tốc)
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="inline-flex flex-wrap bg-slate-800/90 p-1 rounded-xl border border-slate-700 gap-1">
+              <button id="btn-track-3m" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white shadow">
+                3 Tháng (Chuẩn SV PTIT Năm 1)
               </button>
-              <button id="btn-track-6m" class="px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white">
-                Lộ trình 6 Tháng (Chuyên sâu)
+              <button id="btn-track-2m" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
+                2 Tháng (Cấp tốc)
+              </button>
+              <button id="btn-track-6m" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
+                6 Tháng (Chuyên sâu)
               </button>
             </div>
-            <button id="btn-reset-progress" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-slate-200 transition flex items-center gap-1.5">
-              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Đặt lại tiến độ
+            <button id="btn-toggle-antiskip" class="px-3 py-2 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 border border-orange-400/40 text-xs font-semibold text-orange-200 transition flex items-center gap-1.5" title="Bắt buộc ghi 1 câu tóm tắt trước khi đánh dấu hoàn thành">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+              <span id="antiskip-label">Chống học lướt: BẬT</span>
+            </button>
+            <button id="btn-reset-progress" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-slate-200 transition flex items-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Đặt lại
             </button>
           </div>
         </div>
@@ -394,13 +426,163 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 4: REAL-WORLD PROJECTS ==================== -->
-    <section id="tab-projects" class="tab-panel space-y-6">
-      <div>
-        <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">6 Dự Án Thực Tế Cho Sinh Viên Năm 1</h2>
-        <p class="text-sm text-slate-600 mt-1">Từ bài tập đầu tay làm trong cuối tuần đến sản phẩm hoàn chỉnh đưa vào CV/Portfolio thực tập.</p>
+    <!-- ==================== TAB 4: REAL-WORLD PROJECTS & AI CAREERS ==================== -->
+    <section id="tab-projects" class="tab-panel space-y-8">
+      <div class="space-y-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">6 Dự Án Thực Tế Cho Sinh Viên Năm 1 CNTT</h2>
+          <p class="text-sm text-slate-600 mt-1">Làm xong là có sản phẩm chạy thật để khoe trên GitHub & thuyết phục nhà tuyển dụng từ năm 2.</p>
+        </div>
+        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
       </div>
-      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+      <!-- Career Paths for PTIT IT Students -->
+      <div class="space-y-4 pt-2">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold mb-1">
+              <i data-lucide="briefcase" class="w-3.5 h-3.5"></i> ĐỊNH HƯỚNG NGHỀ NGHIỆP TƯƠNG LAI
+            </span>
+            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">5 Hướng Việc Làm AI Nhiều Cơ Hội Cho Sinh Viên CNTT PTIT</h2>
+            <p class="text-sm text-slate-600 mt-1">Hiểu rõ từng vị trí làm gì, cần kỹ năng nào từ năm 1–3 và cách tận dụng lợi thế nền tảng CNTT.</p>
+          </div>
+        </div>
+        <div id="careers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4B: IRON DISCIPLINE & CREATIVITY ==================== -->
+    <section id="tab-discipline" class="tab-panel space-y-6">
+      <!-- Top Steel Status Banner -->
+      <div class="rounded-2xl bg-gradient-to-r from-slate-900 via-orange-950 to-slate-900 text-white p-6 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/20 border border-orange-400/30 text-orange-200 text-xs font-bold mb-2">
+            <i data-lucide="flame" class="w-3.5 h-3.5"></i> HỆ THỐNG RÈN KỶ LUẬT THÉP & KÍCH HOẠT SÁNG TẠO
+          </div>
+          <h2 class="text-2xl font-extrabold tracking-tight">Kỷ Luật Tạo Tự Do — Sáng Tạo Tạo Khác Biệt</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">
+            Học AI không cần thông minh đột xuất, chỉ cần ngồi vào bàn mỗi ngày không bỏ cuộc và dám biến kiến thức thành ý tưởng riêng.
+          </p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="bg-white/10 backdrop-blur border border-white/15 rounded-xl px-4 py-2.5 text-center min-w-[92px]">
+            <div class="text-[11px] text-orange-200 font-semibold">Chuỗi ngày</div>
+            <div id="steel-streak-big" class="text-2xl font-extrabold text-white">0 🔥</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur border border-white/15 rounded-xl px-4 py-2.5 text-center min-w-[100px]">
+            <div class="text-[11px] text-amber-200 font-semibold">Điểm Kỷ Luật</div>
+            <div id="steel-xp-big" class="text-2xl font-extrabold text-amber-300">0 XP</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur border border-white/15 rounded-xl px-4 py-2.5 text-center min-w-[120px]">
+            <div class="text-[11px] text-cyan-200 font-semibold">Cấp bậc PTIT</div>
+            <div id="steel-rank-big" class="text-sm font-extrabold text-cyan-300 mt-1">Tân Binh AI</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Left: Iron Discipline Focus Timer & Daily Pact -->
+        <div class="space-y-6">
+          <!-- Pomodoro / Deep Work Steel Timer -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-orange-600">PHÒNG TẬP TRUNG KỶ LUẬT THÉP</span>
+                <h3 class="text-lg font-bold text-slate-900">Đồng Hồ Deep Work (Không Thoát Giữa Chừng)</h3>
+              </div>
+              <div class="flex gap-1 bg-slate-100 p-1 rounded-lg text-xs font-semibold">
+                <button data-pomo-min="25" class="pomo-preset-btn px-2.5 py-1 rounded-md bg-white text-indigo-700 shadow-sm">25p</button>
+                <button data-pomo-min="45" class="pomo-preset-btn px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900">45p</button>
+                <button data-pomo-min="5" class="pomo-preset-btn px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900">Nghỉ 5p</button>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <input id="pomo-goal-input" type="text" placeholder="Cam kết phiên này: VD 'Code xong bài Linear Regression trên Colab'..." class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+
+            <div class="bg-slate-900 rounded-2xl p-6 text-center mb-4">
+              <div id="pomo-timer-display" class="text-5xl font-extrabold font-mono text-white tracking-wider">25:00</div>
+              <div id="pomo-status-text" class="text-xs text-slate-400 mt-2">Chọn mục tiêu rồi bấm Bắt Đầu. Hoàn thành nhận +30 XP!</div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              <button id="btn-pomo-start" class="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="play" class="w-4 h-4"></i> Bắt đầu cam kết
+              </button>
+              <button id="btn-pomo-pause" class="hidden px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-semibold">
+                Tạm dừng
+              </button>
+              <button id="btn-pomo-giveup" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold border border-rose-200">
+                Bỏ ngang (-10 XP)
+              </button>
+            </div>
+          </div>
+
+          <!-- Daily Steel Checklist -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Hợp Đồng Kỷ Luật Hôm Nay</h3>
+                <p class="text-xs text-slate-500">Hoàn thành đủ 4/4 mục để giữ vững chuỗi ngày kỷ luật thép!</p>
+              </div>
+              <button id="btn-checkin-day" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                Chốt ngày (+50 XP)
+              </button>
+            </div>
+            <div id="daily-pact-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Right: Creativity Engine & Personal Idea Vault -->
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-violet-600">PHÒNG TẬP SÁNG TẠO AI</span>
+                <h3 class="text-lg font-bold text-slate-900">Máy Trộn Ý Tưởng Dự Án Độc Lạ</h3>
+                <p class="text-xs text-slate-600">Phá vỡ lối mòn "chỉ làm bài mẫu": kết hợp ngẫu nhiên Công nghệ AI × Đời sống SV PTIT × Ràng buộc sáng tạo.</p>
+              </div>
+            </div>
+
+            <div id="idea-generator-box" class="rounded-2xl bg-gradient-to-br from-violet-50 via-indigo-50 to-cyan-50 border border-indigo-200/80 p-4 mb-4 space-y-2.5">
+              <div class="flex flex-wrap gap-1.5">
+                <span id="idea-chip-tech" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">CNN + Transfer Learning</span>
+                <span class="text-slate-400 font-bold">×</span>
+                <span id="idea-chip-domain" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Đời sống SV PTIT</span>
+                <span class="text-slate-400 font-bold">×</span>
+                <span id="idea-chip-twist" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white text-xs font-bold">Chạy mượt trên điện thoại</span>
+              </div>
+              <div id="idea-generated-text" class="text-sm font-semibold text-slate-900 leading-relaxed pt-1">
+                Bấm nút "Quay ý tưởng mới" để tạo một đề bài sáng tạo chưa ai làm!
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-spin-idea" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="dices" class="w-4 h-4"></i> Quay ý tưởng mới
+              </button>
+              <button id="btn-save-spun-idea" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i> Lưu vào Sổ Ý Tưởng
+              </button>
+              <button id="btn-ask-ai-idea" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Nhờ AI thiết kế
+              </button>
+            </div>
+          </div>
+
+          <!-- Personal Idea Vault -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <h3 class="text-base font-bold text-slate-900 mb-1">Sổ Ý Tưởng Cá Nhân (Idea Vault)</h3>
+            <p class="text-xs text-slate-500 mb-3">Mỗi ngày nghĩ ra 1 ý tưởng nhỏ áp dụng ML/DL vào việc học hoặc cuộc sống quanh bạn (+15 XP/ý tưởng).</p>
+            <form id="idea-form" class="flex gap-2 mb-3">
+              <input id="idea-custom-input" type="text" placeholder="Ghi nhanh ý tưởng của bạn..." class="flex-1 px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-violet-600 text-white text-xs font-bold shrink-0">Lưu</button>
+            </form>
+            <div id="idea-vault-list" class="space-y-2 max-h-60 overflow-y-auto custom-scroll"></div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== TAB 5: QUICK QUIZ ==================== -->
@@ -453,7 +635,7 @@
           <div class="flex items-center gap-2">
             <button id="btn-ai-settings" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-white flex items-center gap-1.5 transition">
               <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-              Cài đặt Gemini API
+              Cài đặt AI API
             </button>
             <button id="btn-ai-clear" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-slate-200 transition" title="Xóa lịch sử chat">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
@@ -488,26 +670,129 @@
 
   </main>
 
-  <!-- API Key Settings Modal -->
+  <!-- Multi-Provider AI API Settings Modal -->
   <div id="modal-api" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto custom-scroll">
       <div class="flex items-center justify-between mb-3">
         <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
           <i data-lucide="key-round" class="w-4 h-4 text-indigo-600"></i>
-          Kết nối Gemini API (Tùy chọn)
+          Cài đặt Nhà cung cấp AI & API Key
         </h3>
         <button id="btn-close-api" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <p class="text-xs text-slate-600 leading-relaxed mb-4">
-        Trợ lý AI đã tích hợp sẵn <strong>Bộ não ML/DL nội bộ</strong> hoạt động ngay không cần key. Nếu muốn hỏi đáp tự do mọi câu hỏi nâng cao hoặc nhờ debug code Python trực tiếp, bạn có thể dán <strong>Gemini API Key</strong> miễn phí (từ Google AI Studio) vào đây. Key chỉ lưu trong trình duyệt của bạn.
+        Hỗ trợ đầy đủ <strong>Groq (Free siêu nhanh), Google Gemini, OpenAI, OpenRouter, DeepSeek, Mistral</strong> và mọi <strong>API chuẩn OpenAI</strong>. Key chỉ lưu an toàn trong trình duyệt của bạn. Nếu bỏ trống key, web tự động chạy <strong>AI Nội Bộ</strong>.
       </p>
-      <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="input-api-key">Gemini API Key</label>
-      <input id="input-api-key" type="password" placeholder="AIzaSy..." class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-4 font-mono" />
+
+      <div class="space-y-3.5 mb-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="select-api-provider">Nhà cung cấp (Provider)</label>
+          <select id="select-api-provider" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="local">AI Nội Bộ (Không cần API Key)</option>
+            <option value="groq">Groq API (Llama 3.3 70B — Free siêu nhanh)</option>
+            <option value="gemini">Google Gemini API (Gemini 2.5 Flash — Free)</option>
+            <option value="openai">OpenAI API (GPT-4o-mini / GPT-4o)</option>
+            <option value="openrouter">OpenRouter API (Claude, DeepSeek, Llama...)</option>
+            <option value="deepseek">DeepSeek API (DeepSeek Chat / R1)</option>
+            <option value="mistral">Mistral AI API (Mistral Small / Large)</option>
+            <option value="custom">Custom OpenAI-Compatible API (Endpoint riêng)</option>
+          </select>
+        </div>
+
+        <div id="api-fields-wrap" class="space-y-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-semibold text-slate-700" for="input-api-key">API Key</label>
+              <span id="api-key-hint" class="text-[11px] text-slate-400 font-mono">gsk_...</span>
+            </div>
+            <input id="input-api-key" type="password" placeholder="Dán API Key vào đây..." class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="input-api-model">Model ID</label>
+            <input id="input-api-model" type="text" placeholder="llama-3.3-70b-versatile" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono" />
+            <div id="api-model-presets" class="flex flex-wrap gap-1.5 mt-1.5"></div>
+          </div>
+
+          <div id="api-baseurl-wrap">
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="input-api-baseurl">Endpoint URL (Chat Completions)</label>
+            <input id="input-api-baseurl" type="url" placeholder="https://api.groq.com/openai/v1/chat/completions" class="w-full px-3.5 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono text-slate-700" />
+          </div>
+        </div>
+
+        <div id="api-test-status" class="hidden text-xs rounded-xl px-3.5 py-2.5 border"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button id="btn-test-api" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition flex items-center gap-1.5">
+          <i data-lucide="plug-zap" class="w-3.5 h-3.5"></i> Test kết nối
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="btn-clear-api" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">Xóa Key</button>
+          <button id="btn-save-api" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Lưu & Kích hoạt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- English 3.5 AI Translator & Tech Glossary Modal -->
+  <div id="modal-translator" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-base sm:text-lg text-slate-900 flex items-center gap-2">
+          <i data-lucide="languages" class="w-5 h-5 text-emerald-600"></i>
+          Dịch Tiếng Anh Chuyên Ngành AI (Chuẩn cho mức 3.5 IELTS)
+        </h3>
+        <button id="btn-close-translator" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+        Dán đoạn tài liệu tiếng Anh, đề bài Kaggle, hoặc <strong>thông báo lỗi Python/PyTorch</strong> vào đây. Hệ thống sẽ dịch sang tiếng Việt cực dễ hiểu + giải thích từ chuyên ngành (dùng API nếu bạn đã kết nối Groq/Gemini, hoặc dùng Bộ Dịch Thuật Ngữ & Lỗi Code nội bộ hoạt động ngay).
+      </p>
+
+      <div class="space-y-3 mb-5">
+        <textarea id="trans-input" rows="3" placeholder="VD: ValueError: shapes (32,10) and (5,2) not aligned... hoặc dán 1 đoạn tài liệu ML/DL tiếng Anh..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-sample="Overfitting happens when a model learns noise in the training data and fails to generalize to unseen test data." class="trans-sample-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-[11px] font-medium text-slate-700">Mẫu 1: Overfitting</button>
+            <button type="button" data-sample="RuntimeError: mat1 and mat2 shapes cannot be multiplied (64x784 and 128x10)" class="trans-sample-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-[11px] font-medium text-slate-700">Mẫu 2: Lỗi PyTorch</button>
+            <button type="button" data-sample="Fine-tuning a pretrained ResNet model requires less labeled data and converges faster." class="trans-sample-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-[11px] font-medium text-slate-700">Mẫu 3: Fine-tuning</button>
+          </div>
+          <button id="btn-run-translate" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Dịch & Giải thích dễ hiểu
+          </button>
+        </div>
+        <div id="trans-output" class="hidden rounded-xl bg-emerald-50/70 border border-emerald-200 p-4 text-sm text-slate-800 leading-relaxed"></div>
+      </div>
+
+      <!-- Mini Glossary for 3.5 IELTS -->
+      <div class="border-t border-slate-200 pt-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div class="font-bold text-sm text-slate-900">Từ Điển Sống Còn ML/DL (Học 5 từ/ngày kéo tiếng Anh lên nhanh)</div>
+          <input id="glossary-search" type="text" placeholder="Lọc từ tiếng Anh..." class="px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 w-full sm:w-44" />
+        </div>
+        <div id="glossary-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-56 overflow-y-auto custom-scroll pr-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Anti-Skip Verification Modal (Iron Discipline) -->
+  <div id="modal-antiskip" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center gap-2 text-orange-600 font-bold text-sm mb-1">
+        <i data-lucide="shield-check" class="w-4 h-4"></i> Xác Nhận Kỷ Luật Thép (Chống Học Lướt)
+      </div>
+      <h3 id="antiskip-item-title" class="font-bold text-slate-900 text-base mb-2 leading-snug"></h3>
+      <p class="text-xs text-slate-600 mb-3">
+        Để chắc chắn bạn <strong>thực sự hiểu</strong> chứ không tick cho đẹp, hãy gõ 1 câu ngắn (tối thiểu 10 ký tự) tóm tắt điều bạn vừa nắm được hoặc ví dụ bạn tự nghĩ ra:
+      </p>
+      <textarea id="antiskip-note-input" rows="3" placeholder="VD: Em hiểu Gradient Descent là đi ngược chiều đạo hàm để giảm Loss, giống đi xuống chân núi..." class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 mb-3"></textarea>
       <div class="flex items-center justify-end gap-2">
-        <button id="btn-clear-api" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">Xóa Key</button>
-        <button id="btn-save-api" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Lưu & Kích hoạt</button>
+        <button id="btn-antiskip-cancel" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Chưa học xong</button>
+        <button id="btn-antiskip-confirm" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold">Xác nhận hiểu (+20 XP)</button>
       </div>
     </div>
   </div>
@@ -517,6 +802,77 @@
     // 1. DATA: ROADMAPS (2 MONTHS & 6 MONTHS) FOR 1ST-YEAR UNIVERSITY STUDENTS
     // =========================================================================
     const ROADMAPS = {
+      '3m': {
+        label: 'Lộ trình 3 Tháng (Chuẩn SV Năm 1 CNTT PTIT)',
+        hoursNote: '~2 giờ/ngày • 12 tuần • Gắn môn PTIT Năm 1 + Có sản phẩm xin việc/CLB',
+        phases: [
+          {
+            id: '3m-w13',
+            period: 'Tuần 1 – 3',
+            title: 'Chuyển từ C/C++ Năm 1 sang Python AI & Toán Cốt Lõi PTIT',
+            badge: 'Nền tảng PTIT',
+            color: 'indigo',
+            goal: 'Tận dụng tư duy lập trình C/C++ ở trường để làm chủ Python Data (NumPy, Pandas) và kết nối Giải tích 1 + Đại số tuyến tính vào AI.',
+            example: 'Thực tế: Viết chương trình đọc bảng điểm sinh viên & dữ liệu giá phòng trọ quanh PTIT (Hà Đông), tự động lọc nhiễu và vẽ biểu đồ tương quan.',
+            items: [
+              { id: '3m-1', text: 'Python cho dân C/C++: List, Dict, Function, Class & cách dùng Google Colab (GPU miễn phí)' },
+              { id: '3m-2', text: 'NumPy & Đại số tuyến tính PTIT: Vector, Ma trận, phép nhân ma trận trong AI' },
+              { id: '3m-3', text: 'Pandas & Matplotlib: Làm sạch dữ liệu CSV thiếu/lỗi và trực quan hóa dữ liệu' },
+              { id: '3m-4', text: 'Giải tích 1 & Xác suất ứng dụng: Đạo hàm riêng (Gradient), Trung bình, Phương sai' }
+            ],
+            aiPrompt: 'Mình là sinh viên năm 1 CNTT PTIT đang học C++ và Giải tích, làm sao chuyển sang Python AI nhanh nhất?'
+          },
+          {
+            id: '3m-w46',
+            period: 'Tuần 4 – 6',
+            title: 'Hiểu Sâu Machine Learning & Làm Chủ Dữ Liệu Bảng',
+            badge: 'Machine Learning',
+            color: 'emerald',
+            goal: 'Hiểu bản chất 6 thuật toán ML quan trọng nhất, biết cách đánh giá mô hình chuẩn kỹ sư và tránh Overfitting.',
+            example: 'Thực tế: Xây hoàn chỉnh Web dự đoán giá phòng trọ & Phân loại cảm xúc bình luận tiếng Việt trên Shopee bằng Scikit-learn + XGBoost.',
+            items: [
+              { id: '3m-5', text: 'Linear Regression, Gradient Descent & tự thử nghiệm trên tab Lab Thực Hành' },
+              { id: '3m-6', text: 'Phân loại: Logistic Regression, KNN, Decision Tree, Random Forest & XGBoost' },
+              { id: '3m-7', text: 'Chống Overfitting & Data Leakage: Train/Val/Test, Cross-Validation, StandardScaler' },
+              { id: '3m-8', text: 'Đo chất lượng chuẩn nghề: Precision, Recall, F1-Score, RMSE & Confusion Matrix' },
+              { id: '3m-9', text: 'Mini-Project ML #1: Dự đoán giá nhà/phòng trọ hoặc dự đoán rủi ro rời bỏ khách hàng' }
+            ],
+            aiPrompt: 'Giải thích quy trình chuẩn của 1 bài toán Machine Learning từ lúc nhận file CSV đến lúc đánh giá kết quả'
+          },
+          {
+            id: '3m-w79',
+            period: 'Tuần 7 – 9',
+            title: 'Deep Learning Từ Gốc Rễ & Thực Chiến PyTorch',
+            badge: 'Deep Learning',
+            color: 'violet',
+            goal: 'Không còn thấy mạng nơ-ron là "hộp đen": hiểu Forward, Loss, Backpropagation và tự viết mạng bằng PyTorch.',
+            example: 'Thực tế: Huấn luyện mạng Neural + CNN nhận diện chữ viết tay và phân loại ảnh đồ vật trên Google Colab đạt >92% độ chính xác.',
+            items: [
+              { id: '3m-10', text: 'Perceptron, MLP & Hàm kích hoạt (ReLU, Sigmoid, Softmax) — tại sao cần phi tuyến?' },
+              { id: '3m-11', text: 'Backpropagation (Chain Rule), Cross-Entropy Loss & Optimizer (SGD vs AdamW)' },
+              { id: '3m-12', text: 'PyTorch cốt lõi: Tensor, Autograd, nn.Module, Dataset, DataLoader & vòng lặp Train/Eval' },
+              { id: '3m-13', text: 'Mạng tích chập CNN (Conv2d, Pooling) & chống Overfitting (Dropout, BatchNorm, Augmentation)' }
+            ],
+            aiPrompt: 'Giải thích vòng lặp huấn luyện PyTorch (zero_grad, backward, step) thật dễ hiểu cho người mới'
+          },
+          {
+            id: '3m-w1012',
+            period: 'Tuần 10 – 12',
+            title: 'Transfer Learning, LLM/RAG & Đóng Gói Portfolio Xin Việc',
+            badge: 'Thực chiến & Nghề nghiệp',
+            color: 'amber',
+            goal: 'Áp dụng công nghệ doanh nghiệp đang tuyển mạnh nhất (YOLOv8/ResNet, HuggingFace, RAG) và deploy sản phẩm lên web.',
+            example: 'Thực tế: Đóng gói 1 ứng dụng AI hoàn chỉnh (VD: Chatbot hỏi đáp đề cương PTIT bằng RAG hoặc App nhận diện ảnh bằng CNN) lên Hugging Face / GitHub.',
+            items: [
+              { id: '3m-14', text: 'Transfer Learning: Fine-tune ResNet18 / YOLOv8 trên bộ ảnh tự thu thập của riêng bạn' },
+              { id: '3m-15', text: 'Hiểu Transformer, Self-Attention & cách làm Chatbot đọc tài liệu PDF (RAG)' },
+              { id: '3m-16', text: 'Đóng gói mô hình thành Web Demo (Gradio / Streamlit / FastAPI) & đẩy lên GitHub' },
+              { id: '3m-17', text: 'Viết README chuẩn kỹ sư, luyện đọc tài liệu tiếng Anh AI mỗi ngày để chuẩn bị thực tập Năm 2' }
+            ],
+            aiPrompt: 'Sinh viên năm 1 CNTT PTIT học xong 3 tháng ML/DL thì bước tiếp theo nên làm gì để dễ xin thực tập AI?'
+          }
+        ]
+      },
       '2m': {
         label: 'Lộ trình 2 Tháng (Cấp tốc • Thực chiến)',
         hoursNote: '~2–2.5 giờ/ngày • 8 tuần • Mục tiêu: Làm được 2 sản phẩm thực tế',
@@ -1005,6 +1361,90 @@
     ];
 
     // =========================================================================
+    // 4B. DATA: AI CAREER PATHS (PTIT IT), ENGLISH 3.5 GLOSSARY & CREATIVITY
+    // =========================================================================
+    const CAREERS_DATA = [
+      {
+        role: 'AI / Machine Learning Engineer',
+        demand: 'Nhu cầu rất cao',
+        fit: 'Hợp dân CNTT thích code + giải quyết bài toán thực tế',
+        desc: 'Xây dựng, huấn luyện và đưa các mô hình dự đoán, gợi ý, phân loại vào hệ thống phần mềm thực tế (ngân hàng, thương mại điện tử, viễn thông).',
+        skills: ['Python', 'Scikit-learn', 'PyTorch', 'XGBoost', 'SQL', 'FastAPI'],
+        ptitTip: 'Năm 1 vững C++/Python + Giải tích; Năm 2 làm 2 dự án ML/DL deploy thật trên GitHub để xin thực tập Intern.'
+      },
+      {
+        role: 'NLP & LLM / AI Agent Engineer',
+        demand: 'Đang bùng nổ nhất',
+        fit: 'Hợp người thích Chatbot, xử lý văn bản, tự động hóa',
+        desc: 'Xây dựng trợ lý AI cho doanh nghiệp, hệ thống RAG tìm kiếm tài liệu nội bộ, AI Agent tự động hóa công việc và Fine-tune mô hình ngôn ngữ.',
+        skills: ['Python', 'Transformer', 'RAG / FAISS', 'Prompting', 'API/Backend'],
+        ptitTip: 'Cực dễ tạo sản phẩm gây ấn tượng ngay từ năm 1–2 (VD: Chatbot hỏi đáp quy chế/đề cương PTIT).'
+      },
+      {
+        role: 'Computer Vision Engineer',
+        demand: 'Ổn định & lương tốt',
+        fit: 'Hợp người thích Hình ảnh, Video, Camera AI, Robotics',
+        desc: 'Phát triển hệ thống nhận diện khuôn mặt (eKYC), đọc biển số xe, kiểm tra lỗi sản phẩm nhà máy, trích xuất chữ từ giấy tờ (OCR).',
+        skills: ['PyTorch', 'OpenCV', 'CNN / ResNet', 'YOLOv8', 'ONNX'],
+        ptitTip: 'Tập làm quen YOLOv8 và OpenCV sớm; các công ty AI Việt Nam (FPT, Viettel, VinAI...) tuyển mảng này rất đều.'
+      },
+      {
+        role: 'Data Scientist / Data Analyst',
+        demand: 'Nhiều vị trí Fresher',
+        fit: 'Hợp người thích phân tích số liệu, biểu đồ, kinh doanh',
+        desc: 'Phân tích dữ liệu lớn để tìm xu hướng người dùng, xây mô hình dự báo doanh thu, chấm điểm tín dụng và đề xuất quyết định cho lãnh đạo.',
+        skills: ['SQL', 'Pandas', 'Thống kê', 'PowerBI / Tableau', 'Scikit-learn'],
+        ptitTip: 'Cửa vào thực tập rộng nhất cho SV năm 2–3 vì nhiều doanh nghiệp cần SQL + Pandas + ML cơ bản trước khi lên DL.'
+      },
+      {
+        role: 'MLOps / AI Backend Engineer',
+        demand: 'Cực khát nhân lực',
+        fit: 'Lợi thế tuyệt đối của sinh viên CNTT PTIT!',
+        desc: 'Tối ưu tốc độ chạy mô hình AI, đóng gói Docker, xây API chịu tải cao, theo dõi mô hình hoạt động ổn định cho hàng triệu người dùng.',
+        skills: ['Python', 'FastAPI', 'Docker', 'Linux / Git', 'Cloud / ONNX'],
+        ptitTip: 'Nhiều bạn chỉ biết train trong Notebook mà không biết deploy — bạn biết thêm Backend + Docker là điểm cộng khổng lồ!'
+      }
+    ];
+
+    const ENGLISH_GLOSSARY = [
+      { en: 'Dataset', ipa: '/ˈdeɪ.tə.set/', vi: 'Tập dữ liệu', ex: 'A clean dataset matters more than a complex model. (Tập dữ liệu sạch quan trọng hơn mô hình phức tạp.)' },
+      { en: 'Feature', ipa: '/ˈfiː.tʃər/', vi: 'Đặc trưng / Cột đầu vào (VD: diện tích, số phòng)', ex: 'Area is an important feature for room price. (Diện tích là đặc trưng quan trọng của giá phòng.)' },
+      { en: 'Label / Target', ipa: '/ˈleɪ.bəl/', vi: 'Nhãn đáp án đúng cần dự đoán', ex: 'Supervised learning needs labeled data. (Học có giám sát cần dữ liệu có nhãn.)' },
+      { en: 'Overfitting', ipa: '/ˌəʊ.vəˈfɪt.ɪŋ/', vi: 'Học tủ / Quá khớp tập huấn luyện', ex: 'Use Dropout to reduce overfitting. (Dùng Dropout để giảm học tủ.)' },
+      { en: 'Generalize', ipa: '/ˈdʒen.ə.rəl.aɪz/', vi: 'Tổng quát hóa (làm tốt trên dữ liệu mới chưa từng thấy)', ex: 'The model generalizes well to new images. (Mô hình dự đoán tốt trên ảnh mới.)' },
+      { en: 'Loss Function', ipa: '/lɒs ˈfʌŋk.ʃən/', vi: 'Hàm mất mát (đo mức độ đoán sai của AI)', ex: 'Lower loss means better predictions. (Loss càng thấp nghĩa là dự đoán càng chuẩn.)' },
+      { en: 'Epoch', ipa: '/ˈiː.pɒk/', vi: '1 vòng học trọn vẹn qua toàn bộ tập dữ liệu', ex: 'Train the network for 20 epochs. (Huấn luyện mạng trong 20 vòng.)' },
+      { en: 'Batch Size', ipa: '/bætʃ saɪz/', vi: 'Số mẫu dữ liệu đưa vào học cùng 1 lượt', ex: 'Reduce batch size if GPU runs out of memory. (Giảm batch size nếu GPU hết bộ nhớ.)' },
+      { en: 'Learning Rate', ipa: '/ˈlɜː.nɪŋ reɪt/', vi: 'Tốc độ học (độ lớn mỗi bước cập nhật trọng số)', ex: 'A high learning rate causes unstable training. (Learning rate quá cao làm việc học bị loạn.)' },
+      { en: 'Weight & Bias', ipa: '/weɪt & ˈbaɪ.əs/', vi: 'Trọng số & Độ lệch (các tham số máy tự học)', ex: 'Backpropagation updates the weights. (Lan truyền ngược cập nhật các trọng số.)' },
+      { en: 'Inference', ipa: '/ˈɪn.fər.əns/', vi: 'Suy luận (đem mô hình đã học xong đi dự đoán thật)', ex: 'Fast inference is crucial for real-time apps. (Tốc độ dự đoán nhanh rất quan trọng cho app thời gian thực.)' },
+      { en: 'Fine-tuning', ipa: '/faɪn ˈtjuː.nɪŋ/', vi: 'Tinh chỉnh lại mô hình có sẵn cho bài toán của bạn', ex: 'Fine-tuning saves hours of GPU training. (Tinh chỉnh giúp tiết kiệm hàng giờ train GPU.)' },
+      { en: 'Shape mismatch', ipa: '/ʃeɪp ˌmɪsˈmætʃ/', vi: 'Lỗi lệch kích thước ma trận/tensor khi nhân', ex: 'Check tensor shapes before matrix multiplication. (Kiểm tra kích thước tensor trước khi nhân ma trận.)' },
+      { en: 'Benchmark / Baseline', ipa: '/ˈbeɪs.laɪn/', vi: 'Mô hình chuẩn cơ sở đầu tiên để so sánh cải tiến', ex: 'Always build a simple baseline first. (Luôn làm 1 mô hình đơn giản làm mốc trước.)' }
+    ];
+
+    const DAILY_PACT_ITEMS = [
+      { id: 'pact-1', text: 'Hoàn thành ít nhất 1 phiên Deep Work 25 phút không đụng điện thoại' },
+      { id: 'pact-2', text: 'Tự tay gõ và chạy ít nhất 15 dòng code Python / ML / DL (không chỉ đọc)' },
+      { id: 'pact-3', text: 'Học thuộc 3 từ tiếng Anh chuyên ngành AI trong bảng Dịch EN→VI' },
+      { id: 'pact-4', text: 'Ghi lại 1 điều vừa hiểu hoặc 1 ý tưởng sáng tạo vào Sổ Ý Tưởng' }
+    ];
+
+    const IDEA_TECHS = [
+      'Linear Regression + XGBoost', 'Mạng CNN (ResNet18)', 'YOLOv8 Phát hiện vật thể',
+      'NLP Phân loại cảm xúc', 'Chatbot RAG đọc PDF', 'K-Means Phân cụm', 'Hệ thống gợi ý Cosine Similarity'
+    ];
+    const IDEA_DOMAINS = [
+      'Ôn thi Giải tích / C++ tại PTIT', 'Thuê phòng trọ & chi tiêu sinh viên', 'Quán ăn & đặt đồ ăn quanh trường',
+      'Tư thế ngồi học & chống buồn ngủ', 'Quản lý thời gian & kỷ luật cá nhân', 'Phân loại rác / đồ dùng ký túc xá', 'Luyện tiếng Anh từ 3.5 lên 6.0'
+    ];
+    const IDEA_TWISTS = [
+      'Chạy miễn phí 100% trên Google Colab + Gradio', 'Tự thu thập 200 dữ liệu thật của chính bạn',
+      'Giao diện tối giản dùng trong 10 giây trên điện thoại', 'Kết hợp cảnh báo bằng âm thanh vui nhộn',
+      'Giải thích được TẠI SAO AI dự đoán như vậy cho người dùng'
+    ];
+
+    // =========================================================================
     // 5. BUILT-IN SMART LOCAL ML/DL AI TUTOR KNOWLEDGE ENGINE
     // =========================================================================
     const AI_KB = [
@@ -1078,19 +1518,93 @@
     // =========================================================================
     // 6. APP STATE & PERSISTENCE
     // =========================================================================
+    const API_PROVIDERS = {
+      local: {
+        name: 'AI Nội Bộ',
+        keyHint: 'Không cần API Key',
+        defaultModel: '',
+        presets: [],
+        endpoint: ''
+      },
+      groq: {
+        name: 'Groq',
+        keyHint: 'gsk_...',
+        defaultModel: 'llama-3.3-70b-versatile',
+        presets: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'qwen/qwen3-32b'],
+        endpoint: 'https://api.groq.com/openai/v1/chat/completions'
+      },
+      gemini: {
+        name: 'Gemini',
+        keyHint: 'AIzaSy...',
+        defaultModel: 'gemini-2.5-flash',
+        presets: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'],
+        endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
+      },
+      openai: {
+        name: 'OpenAI',
+        keyHint: 'sk-...',
+        defaultModel: 'gpt-4o-mini',
+        presets: ['gpt-4o-mini', 'gpt-4o', 'o4-mini'],
+        endpoint: 'https://api.openai.com/v1/chat/completions'
+      },
+      openrouter: {
+        name: 'OpenRouter',
+        keyHint: 'sk-or-v1-...',
+        defaultModel: 'meta-llama/llama-3.3-70b-instruct:free',
+        presets: ['meta-llama/llama-3.3-70b-instruct:free', 'deepseek/deepseek-chat-v3-0324:free', 'google/gemma-3-27b-it:free'],
+        endpoint: 'https://openrouter.ai/api/v1/chat/completions'
+      },
+      deepseek: {
+        name: 'DeepSeek',
+        keyHint: 'sk-...',
+        defaultModel: 'deepseek-chat',
+        presets: ['deepseek-chat', 'deepseek-reasoner'],
+        endpoint: 'https://api.deepseek.com/chat/completions'
+      },
+      mistral: {
+        name: 'Mistral',
+        keyHint: 'mistral_...',
+        defaultModel: 'mistral-small-latest',
+        presets: ['mistral-small-latest', 'mistral-large-latest', 'codestral-latest'],
+        endpoint: 'https://api.mistral.ai/v1/chat/completions'
+      },
+      custom: {
+        name: 'Custom API',
+        keyHint: 'Bearer token / API key',
+        defaultModel: 'gpt-4o-mini',
+        presets: ['gpt-4o-mini', 'llama-3.3-70b-versatile', 'deepseek-chat'],
+        endpoint: 'https://api.together.xyz/v1/chat/completions'
+      }
+    };
+
     const STORAGE_KEY = 'mldl_studio_state_v1';
     let appState = {
       activeTab: 'roadmap',
-      activeTrack: '2m',
+      activeTrack: '3m',
       completed: {},
+      reflections: {},
+      antiSkip: true,
+      streak: 0,
+      xp: 0,
+      lastCheckinDate: '',
+      dailyPact: {},
+      ideas: [],
       knowledgeCat: 'all',
       knowledgeQuery: '',
       quizIndex: 0,
       quizScore: 0,
       quizAnswered: false,
-      apiKey: '',
+      apiProvider: 'local',
+      apiKeys: {},
+      apiModels: {},
+      apiEndpoints: {},
       chatHistory: []
     };
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
 
     function loadState() {
       try {
@@ -1098,8 +1612,22 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed.completed) appState.completed = parsed.completed;
-          if (parsed.activeTrack === '2m' || parsed.activeTrack === '6m') appState.activeTrack = parsed.activeTrack;
-          if (typeof parsed.apiKey === 'string') appState.apiKey = parsed.apiKey;
+          if (parsed.reflections) appState.reflections = parsed.reflections;
+          if (typeof parsed.antiSkip === 'boolean') appState.antiSkip = parsed.antiSkip;
+          if (typeof parsed.streak === 'number') appState.streak = parsed.streak;
+          if (typeof parsed.xp === 'number') appState.xp = parsed.xp;
+          if (typeof parsed.lastCheckinDate === 'string') appState.lastCheckinDate = parsed.lastCheckinDate;
+          if (parsed.dailyPact && parsed.dailyPactDate === getTodayKey()) appState.dailyPact = parsed.dailyPact;
+          if (Array.isArray(parsed.ideas)) appState.ideas = parsed.ideas;
+          if (parsed.activeTrack === '2m' || parsed.activeTrack === '3m' || parsed.activeTrack === '6m') appState.activeTrack = parsed.activeTrack;
+          if (parsed.apiProvider && API_PROVIDERS[parsed.apiProvider]) appState.apiProvider = parsed.apiProvider;
+          if (parsed.apiKeys && typeof parsed.apiKeys === 'object') appState.apiKeys = parsed.apiKeys;
+          if (parsed.apiModels && typeof parsed.apiModels === 'object') appState.apiModels = parsed.apiModels;
+          if (parsed.apiEndpoints && typeof parsed.apiEndpoints === 'object') appState.apiEndpoints = parsed.apiEndpoints;
+          if (typeof parsed.apiKey === 'string' && parsed.apiKey && !appState.apiKeys.gemini) {
+            appState.apiKeys.gemini = parsed.apiKey;
+            if (appState.apiProvider === 'local') appState.apiProvider = 'gemini';
+          }
         }
       } catch (e) { /* sandbox storage fallback */ }
     }
@@ -1108,8 +1636,19 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           completed: appState.completed,
+          reflections: appState.reflections,
+          antiSkip: appState.antiSkip,
+          streak: appState.streak,
+          xp: appState.xp,
+          lastCheckinDate: appState.lastCheckinDate,
+          dailyPact: appState.dailyPact,
+          dailyPactDate: getTodayKey(),
+          ideas: appState.ideas,
           activeTrack: appState.activeTrack,
-          apiKey: appState.apiKey
+          apiProvider: appState.apiProvider,
+          apiKeys: appState.apiKeys,
+          apiModels: appState.apiModels,
+          apiEndpoints: appState.apiEndpoints
         }));
       } catch (e) { /* ignore */ }
     }
@@ -1143,8 +1682,8 @@
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const isActive = btn.dataset.tab === tabId;
         btn.className = isActive
-          ? 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm flex items-center gap-1.5'
-          : 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5';
+          ? 'nav-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-indigo-700 shadow-sm flex items-center gap-1 whitespace-nowrap'
+          : 'nav-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1 whitespace-nowrap';
       });
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         const isActive = btn.dataset.tab === tabId;
@@ -1186,18 +1725,14 @@
     };
 
     function renderRoadmap() {
-      const track = ROADMAPS[appState.activeTrack];
+      const track = ROADMAPS[appState.activeTrack] || ROADMAPS['3m'];
       const container = document.getElementById('roadmap-container');
-      const btn2m = document.getElementById('btn-track-2m');
-      const btn6m = document.getElementById('btn-track-6m');
-
-      if (appState.activeTrack === '2m') {
-        btn2m.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition bg-indigo-600 text-white shadow';
-        btn6m.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white';
-      } else {
-        btn6m.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition bg-indigo-600 text-white shadow';
-        btn2m.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white';
-      }
+      const activeCls = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white shadow';
+      const idleCls = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white';
+      document.getElementById('btn-track-3m').className = appState.activeTrack === '3m' ? activeCls : idleCls;
+      document.getElementById('btn-track-2m').className = appState.activeTrack === '2m' ? activeCls : idleCls;
+      document.getElementById('btn-track-6m').className = appState.activeTrack === '6m' ? activeCls : idleCls;
+      document.getElementById('antiskip-label').textContent = appState.antiSkip ? 'Chống học lướt: BẬT' : 'Chống học lướt: TẮT';
 
       let totalItems = 0;
       let doneItems = 0;
@@ -1258,14 +1793,21 @@
       document.getElementById('mobile-progress-pct').textContent = `${pct}% (${doneItems}/${totalItems})`;
       document.getElementById('mobile-progress-bar').style.width = pct + '%';
 
-      // Bind checkboxes & AI buttons
+      // Bind checkboxes (with Iron Discipline Anti-Skip) & AI buttons
       container.querySelectorAll('.roadmap-check').forEach(cb => {
         cb.addEventListener('change', (e) => {
           const id = e.target.dataset.itemId;
+          if (e.target.checked && appState.antiSkip) {
+            e.target.checked = false; // wait for reflection confirmation
+            const labelText = e.target.parentElement.querySelector('span').textContent;
+            openAntiSkipModal(id, labelText);
+            return;
+          }
           appState.completed[id] = e.target.checked;
+          if (e.target.checked) addXP(10);
           saveState();
           renderRoadmap();
-          showToast(e.target.checked ? 'Đã đánh dấu hoàn thành mục học!' : 'Đã bỏ đánh dấu mục học', 'info');
+          showToast(e.target.checked ? 'Đã hoàn thành mục học (+10 XP)!' : 'Đã bỏ đánh dấu mục học', 'info');
         });
       });
       container.querySelectorAll('.ask-phase-ai').forEach(btn => {
@@ -1384,6 +1926,225 @@
         btn.addEventListener('click', () => askAIFromAnywhere(btn.dataset.projPrompt));
       });
       if (window.lucide) lucide.createIcons();
+    }
+
+    function renderCareers() {
+      const grid = document.getElementById('careers-grid');
+      if (!grid) return;
+      grid.innerHTML = CAREERS_DATA.map(c => `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${c.demand}</span>
+          </div>
+          <h3 class="text-base font-bold text-slate-900 mb-1">${c.role}</h3>
+          <div class="text-[11px] font-semibold text-indigo-600 mb-2">${c.fit}</div>
+          <p class="text-xs text-slate-600 leading-relaxed mb-3">${c.desc}</p>
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            ${c.skills.map(s => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-mono">${s}</span>`).join('')}
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200/70 text-[11.5px] text-amber-950 mb-4 leading-relaxed">
+            <strong>🎓 Mẹo SV PTIT:</strong> ${c.ptitTip}
+          </div>
+          <button data-career-ask="Tôi là sinh viên năm 1 CNTT PTIT, hãy vạch lộ trình chi tiết để theo nghề ${c.role} và sớm có việc làm/thực tập" class="career-ask-btn mt-auto w-full py-2 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white text-xs font-bold transition">
+            Hỏi AI lộ trình vào nghề này →
+          </button>
+        </div>
+      `).join('');
+      grid.querySelectorAll('.career-ask-btn').forEach(btn => {
+        btn.addEventListener('click', () => askAIFromAnywhere(btn.dataset.careerAsk));
+      });
+    }
+
+    // ---- IRON DISCIPLINE & XP ENGINE ----
+    function getSteelRank(xp) {
+      if (xp >= 500) return 'Kiến Trúc Sư AI';
+      if (xp >= 250) return 'Chiến Binh DL';
+      if (xp >= 100) return 'Thực Chiến ML';
+      return 'Tân Binh PTIT';
+    }
+
+    function addXP(amount) {
+      appState.xp = Math.max(0, (appState.xp || 0) + amount);
+      updateSteelHUD();
+    }
+
+    function updateSteelHUD() {
+      const streakTxt = `${appState.streak} ngày`;
+      const headerEl = document.getElementById('header-streak-val');
+      if (headerEl) headerEl.textContent = streakTxt;
+      const bigStreak = document.getElementById('steel-streak-big');
+      if (bigStreak) bigStreak.textContent = `${appState.streak} 🔥`;
+      const bigXP = document.getElementById('steel-xp-big');
+      if (bigXP) bigXP.textContent = `${appState.xp} XP`;
+      const bigRank = document.getElementById('steel-rank-big');
+      if (bigRank) bigRank.textContent = getSteelRank(appState.xp);
+    }
+
+    function renderDailyPact() {
+      const list = document.getElementById('daily-pact-list');
+      if (!list) return;
+      list.innerHTML = DAILY_PACT_ITEMS.map(item => {
+        const done = !!appState.dailyPact[item.id];
+        return `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl border ${done ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200'} cursor-pointer transition">
+            <input type="checkbox" data-pact-id="${item.id}" ${done ? 'checked' : ''} class="pact-cb mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0" />
+            <span class="text-xs sm:text-sm ${done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">${item.text}</span>
+          </label>
+        `;
+      }).join('');
+      list.querySelectorAll('.pact-cb').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          appState.dailyPact[e.target.dataset.pactId] = e.target.checked;
+          saveState();
+          renderDailyPact();
+        });
+      });
+    }
+
+    // ---- POMODORO STEEL TIMER ----
+    let pomoSeconds = 25 * 60;
+    let pomoInitialMin = 25;
+    let pomoInterval = null;
+
+    function formatMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updatePomoUI() {
+      const el = document.getElementById('pomo-timer-display');
+      if (el) el.textContent = formatMMSS(pomoSeconds);
+    }
+
+    function stopPomoInterval() {
+      if (pomoInterval) {
+        clearInterval(pomoInterval);
+        pomoInterval = null;
+      }
+      document.getElementById('btn-pomo-start').classList.remove('hidden');
+      document.getElementById('btn-pomo-pause').classList.add('hidden');
+    }
+
+    // ---- ANTI-SKIP MODAL ----
+    let pendingAntiSkipId = null;
+    function openAntiSkipModal(itemId, title) {
+      pendingAntiSkipId = itemId;
+      document.getElementById('antiskip-item-title').textContent = title;
+      document.getElementById('antiskip-note-input').value = appState.reflections[itemId] || '';
+      document.getElementById('modal-antiskip').classList.remove('hidden');
+      document.getElementById('antiskip-note-input').focus();
+    }
+
+    // ---- CREATIVITY GENERATOR & IDEA VAULT ----
+    let currentSpunIdea = '';
+    function spinCreativeIdea() {
+      const tech = IDEA_TECHS[Math.floor(Math.random() * IDEA_TECHS.length)];
+      const domain = IDEA_DOMAINS[Math.floor(Math.random() * IDEA_DOMAINS.length)];
+      const twist = IDEA_TWISTS[Math.floor(Math.random() * IDEA_TWISTS.length)];
+      document.getElementById('idea-chip-tech').textContent = tech;
+      document.getElementById('idea-chip-domain').textContent = domain;
+      document.getElementById('idea-chip-twist').textContent = twist;
+      currentSpunIdea = `Xây công cụ dùng [${tech}] cho bài toán [${domain}] với điểm độc đáo: [${twist}].`;
+      document.getElementById('idea-generated-text').textContent = currentSpunIdea;
+    }
+
+    function renderIdeaVault() {
+      const list = document.getElementById('idea-vault-list');
+      if (!list) return;
+      if (appState.ideas.length === 0) {
+        list.innerHTML = '<div class="text-xs text-slate-400 italic py-3 text-center">Chưa có ý tưởng nào. Hãy quay 1 ý tưởng hoặc tự ghi ý tưởng của bạn!</div>';
+        return;
+      }
+      list.innerHTML = appState.ideas.map((idea, idx) => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
+          <div class="text-xs text-slate-800 leading-relaxed">${idea.text.replace(/</g, '&lt;')}</div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button data-idea-ask="${idx}" class="idea-ask-btn p-1.5 rounded-lg hover:bg-indigo-100 text-indigo-600" title="Nhờ AI phát triển ý tưởng này">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            </button>
+            <button data-idea-del="${idx}" class="idea-del-btn p-1.5 rounded-lg hover:bg-rose-100 text-rose-500" title="Xóa">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      list.querySelectorAll('.idea-ask-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const item = appState.ideas[parseInt(b.dataset.ideaAsk, 10)];
+          if (item) askAIFromAnywhere('Hãy giúp tôi lập kế hoạch chi tiết, chọn dữ liệu và cách code từng bước cho ý tưởng sáng tạo này: ' + item.text);
+        });
+      });
+      list.querySelectorAll('.idea-del-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          appState.ideas.splice(parseInt(b.dataset.ideaDel, 10), 1);
+          saveState();
+          renderIdeaVault();
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ---- ENGLISH 3.5 TRANSLATOR & GLOSSARY ----
+    function renderGlossary(filter = '') {
+      const grid = document.getElementById('glossary-grid');
+      if (!grid) return;
+      const q = filter.trim().toLowerCase();
+      const items = ENGLISH_GLOSSARY.filter(g => !q || (g.en + ' ' + g.vi + ' ' + g.ex).toLowerCase().includes(q));
+      grid.innerHTML = items.map(g => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <div class="flex items-center justify-between gap-1 mb-0.5">
+            <strong class="text-slate-900 font-bold">${g.en}</strong>
+            <span class="text-[10px] font-mono text-slate-400">${g.ipa}</span>
+          </div>
+          <div class="text-emerald-700 font-semibold mb-1">→ ${g.vi}</div>
+          <div class="text-[11px] text-slate-600 leading-snug">${g.ex}</div>
+        </div>
+      `).join('');
+    }
+
+    function translateLocalFallback(text) {
+      const lower = text.toLowerCase();
+      const hits = [];
+      for (const g of ENGLISH_GLOSSARY) {
+        if (lower.includes(g.en.toLowerCase().split(' ')[0])) {
+          hits.push(`• **${g.en}** (${g.ipa}): **${g.vi}** — *${g.ex}*`);
+        }
+      }
+      let errExplain = '';
+      if (lower.includes('shape') || lower.includes('multiplied') || lower.includes('aligned')) {
+        errExplain = '🔧 **Giải nghĩa lỗi Code:** Đây là lỗi **lệch kích thước ma trận (Shape Mismatch)** khi nhân 2 ma trận hoặc truyền dữ liệu vào lớp `nn.Linear`. Số cột của ma trận trước phải BẰNG số hàng của ma trận sau (VD: `(64, 784)` chỉ nhân được với `(784, 128)`, không nhân được với `(128, 10)`).\n\n';
+      } else if (lower.includes('cuda out of memory') || lower.includes('out of memory')) {
+        errExplain = '🔧 **Giải nghĩa lỗi Code:** GPU đã hết bộ nhớ VRAM! Cách sửa nhanh nhất: giảm `batch_size` xuống một nửa (VD từ 64 xuống 16 hoặc 8) hoặc giảm kích thước ảnh.\n\n';
+      } else if (lower.includes('keyerror') || lower.includes('nan')) {
+        errExplain = '🔧 **Giải nghĩa lỗi Code:** Dữ liệu bị thiếu tên cột hoặc có ô trống (`NaN`). Dùng `df.isna().sum()` và `df.fillna()` trong Pandas để xử lý trước khi train.\n\n';
+      }
+
+      if (errExplain || hits.length > 0) {
+        return errExplain + (hits.length > 0 ? '**Các từ chuyên ngành nhận diện được (mức dễ hiểu 3.5 IELTS):**\n' + hits.join('\n') : '') + '\n\n💡 *Mẹo: Muốn dịch mượt cả đoạn văn dài bất kỳ, hãy dán Groq hoặc Gemini API Key miễn phí trong mục Cài đặt AI API!*';
+      }
+      return 'Mình chưa kết nối API dịch tự do nên chưa dịch nguyên câu dài này được. Bạn hãy **dán Groq API Key (miễn phí) hoặc Gemini API Key** trong tab **Trợ Lý AI → Cài đặt AI API**, sau đó bấm dịch lại — hệ thống sẽ dịch cực dễ hiểu kèm giải thích từng từ mới cho mức 3.5 IELTS!';
+    }
+
+    async function runEnglishTranslate() {
+      const text = document.getElementById('trans-input').value.trim();
+      const out = document.getElementById('trans-output');
+      if (!text) {
+        showToast('Hãy dán đoạn tiếng Anh hoặc lỗi code cần dịch', 'info');
+        return;
+      }
+      out.classList.remove('hidden');
+      out.innerHTML = '<span class="text-slate-500 italic">Đang dịch & giải nghĩa dễ hiểu...</span>';
+      const cfg = getActiveAPIConfig();
+      if (cfg.provider !== 'local' && cfg.key) {
+        try {
+          const prompt = `Tôi có trình độ tiếng Anh 3.5 IELTS và là sinh viên năm 1 CNTT. Hãy dịch đoạn tiếng Anh/lỗi code AI sau sang tiếng Việt thật dễ hiểu, sau đó liệt kê 3-5 từ vựng chuyên ngành quan trọng kèm nghĩa đơn giản:\n\n"${text}"`;
+          const res = await queryExternalAI(prompt, cfg);
+          out.innerHTML = formatMarkdownSimple(res);
+          return;
+        } catch (_) { /* fall through to local */ }
+      }
+      out.innerHTML = formatMarkdownSimple(translateLocalFallback(text));
     }
 
     // =========================================================================
@@ -1769,24 +2530,92 @@
       }
 
       // Helpful fallback with structured guidance
-      return `Mình đã nhận câu hỏi của bạn về: **"${question}"**.\n\nỞ **Chế độ AI Nội Bộ**, mình trả lời sâu nhất cho các chủ đề cốt lõi như:\n- **So sánh:** ML vs DL, CNN vs RNN vs Transformer, SGD vs Adam, Random Forest vs XGBoost\n- **Khái niệm & Toán:** Overfitting/Underfitting, Gradient Descent, Backpropagation, ReLU/Sigmoid/Softmax, Precision/Recall/F1, Bias-Variance, Toán năm 1 cần học gì\n- **Thực chiến:** Lộ trình 2 tháng vs 6 tháng, Transfer Learning, RAG, Laptop yếu dùng Google Colab, làm GitHub Portfolio.\n\n💡 *Mẹo:* Bạn có thể bấm nút **"Cài đặt Gemini API"** ở góc trên phải để dán API key miễn phí nếu muốn hỏi đáp mở rộng bất kỳ câu hỏi nào hoặc nhờ viết/sửa code Python trực tiếp nhé!`;
+      return `Mình đã nhận câu hỏi của bạn về: **"${question}"**.\n\nỞ **Chế độ AI Nội Bộ**, mình trả lời sâu nhất cho các chủ đề cốt lõi như:\n- **So sánh:** ML vs DL, CNN vs RNN vs Transformer, SGD vs Adam, Random Forest vs XGBoost\n- **Khái niệm & Toán:** Overfitting/Underfitting, Gradient Descent, Backpropagation, ReLU/Sigmoid/Softmax, Precision/Recall/F1, Bias-Variance, Toán năm 1 cần học gì\n- **Thực chiến:** Lộ trình 2 tháng vs 6 tháng, Transfer Learning, RAG, Laptop yếu dùng Google Colab, làm GitHub Portfolio.\n\n💡 *Mẹo:* Bạn có thể bấm nút **"Cài đặt AI API"** ở góc trên phải để chọn **Groq, Gemini, OpenAI, OpenRouter, DeepSeek, Mistral** hoặc API tùy chỉnh nếu muốn hỏi đáp mở rộng bất kỳ câu hỏi nào hoặc nhờ viết/sửa code Python trực tiếp nhé!`;
     }
 
-    async function queryGeminiAPI(question) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
-      const systemText = 'Bạn là Gia sư AI chuyên dạy Machine Learning và Deep Learning cho sinh viên đại học năm 1 tại Việt Nam. Hãy trả lời bằng tiếng Việt rõ ràng, thân thiện, có ví dụ thực tế dễ hiểu và đoạn code Python ngắn gọn (Scikit-learn/PyTorch) khi cần thiết.';
+    const AI_SYSTEM_PROMPT = 'Bạn là Gia sư AI chuyên dạy Machine Learning và Deep Learning cho sinh viên đại học năm 1 tại Việt Nam. Hãy trả lời bằng tiếng Việt rõ ràng, thân thiện, có ví dụ thực tế dễ hiểu và đoạn code Python ngắn gọn (Scikit-learn/PyTorch) khi cần thiết.';
+
+    function getActiveAPIConfig() {
+      const p = appState.apiProvider || 'local';
+      const meta = API_PROVIDERS[p] || API_PROVIDERS.local;
+      const key = (appState.apiKeys[p] || '').trim();
+      const model = (appState.apiModels[p] || meta.defaultModel || '').trim();
+      const endpoint = (appState.apiEndpoints[p] || meta.endpoint || '').trim();
+      return { provider: p, meta, key, model, endpoint };
+    }
+
+    async function queryExternalAI(question, overrideCfg = null) {
+      const cfg = overrideCfg || getActiveAPIConfig();
+      if (!cfg.key) throw new Error('Thiếu API Key');
+
+      // Recent multi-turn context (up to 6 turns)
+      const recent = appState.chatHistory.slice(-6);
+
+      if (cfg.provider === 'gemini') {
+        const modelName = cfg.model || 'gemini-2.5-flash';
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(cfg.key)}`;
+        const contents = recent.map(m => ({
+          role: m.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: m.content }]
+        }));
+        contents.push({ role: 'user', parts: [{ text: question }] });
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: AI_SYSTEM_PROMPT }] },
+            contents
+          })
+        });
+        if (!res.ok) {
+          let detail = 'HTTP ' + res.status;
+          try { const errJson = await res.json(); if (errJson?.error?.message) detail = errJson.error.message; } catch (_) {}
+          throw new Error(detail);
+        }
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error('Phản hồi rỗng từ Gemini');
+        return text;
+      }
+
+      // OpenAI-compatible protocol: Groq, OpenAI, OpenRouter, DeepSeek, Mistral, Custom
+      let url = cfg.endpoint;
+      if (!url || !url.startsWith('https://')) {
+        throw new Error('Endpoint URL phải bắt đầu bằng https://');
+      }
+      const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + cfg.key
+      };
+      if (cfg.provider === 'openrouter') {
+        headers['HTTP-Referer'] = 'https://mldl-studio.local';
+        headers['X-Title'] = 'ML & DL Studio';
+      }
+
+      const messages = [{ role: 'system', content: AI_SYSTEM_PROMPT }];
+      for (const m of recent) {
+        messages.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content });
+      }
+      messages.push({ role: 'user', content: question });
+
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemText }] },
-          contents: [{ role: 'user', parts: [{ text: question }] }]
+          model: cfg.model || cfg.meta.defaultModel,
+          messages,
+          temperature: 0.5
         })
       });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (!res.ok) {
+        let detail = 'HTTP ' + res.status;
+        try { const errJson = await res.json(); if (errJson?.error?.message) detail = errJson.error.message; } catch (_) {}
+        throw new Error(detail);
+      }
       const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) throw new Error('Empty response');
+      const text = data?.choices?.[0]?.message?.content;
+      if (!text) throw new Error('Phản hồi rỗng từ API');
       return text;
     }
 
@@ -1798,19 +2627,23 @@
 
       appendChatMessage('user', text);
       const loadingEl = appendChatMessage('ai', '', true);
+      const cfg = getActiveAPIConfig();
 
       try {
         let reply;
-        if (appState.apiKey) {
+        if (cfg.provider !== 'local' && cfg.key) {
           try {
-            reply = await queryGeminiAPI(text);
+            reply = await queryExternalAI(text, cfg);
           } catch (apiErr) {
-            reply = queryLocalAI(text) + '\n\n*(Lưu ý: Không gọi được Gemini API — đã tự động chuyển về AI Nội Bộ. Bạn kiểm tra lại API Key trong Cài đặt nhé!)*';
+            reply = queryLocalAI(text) + `\n\n*(Lưu ý: Không gọi được ${cfg.meta.name} API [${apiErr.message}] — đã tự động chuyển về AI Nội Bộ. Bạn kiểm tra lại Key/Model trong Cài đặt AI API nhé!)*`;
           }
         } else {
           await new Promise(r => setTimeout(r, 260));
           reply = queryLocalAI(text);
         }
+        appState.chatHistory.push({ role: 'user', content: text });
+        appState.chatHistory.push({ role: 'assistant', content: reply });
+        if (appState.chatHistory.length > 20) appState.chatHistory = appState.chatHistory.slice(-20);
         loadingEl.querySelector('.chat-bubble-ai').innerHTML = formatMarkdownSimple(reply);
       } catch (e) {
         loadingEl.querySelector('.chat-bubble-ai').innerHTML = formatMarkdownSimple(queryLocalAI(text));
@@ -1821,8 +2654,10 @@
 
     function updateAIModeBadge() {
       const badge = document.getElementById('ai-mode-badge');
-      if (appState.apiKey) {
-        badge.textContent = 'Gemini API Đã Kết Nối';
+      const cfg = getActiveAPIConfig();
+      if (cfg.provider !== 'local' && cfg.key) {
+        const shortModel = cfg.model ? ` • ${cfg.model.split('/').pop()}` : '';
+        badge.textContent = `${cfg.meta.name}${shortModel}`;
         badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/30 text-indigo-200 border border-indigo-400/40';
       } else {
         badge.textContent = 'AI Nội Bộ Sẵn Sàng';
@@ -1851,7 +2686,12 @@
       });
       document.getElementById('btn-open-ai-quick').addEventListener('click', () => switchTab('ai-tutor'));
 
-      // Roadmap track switch & reset
+      // Roadmap track switch (2m / 3m PTIT / 6m) & anti-skip toggle
+      document.getElementById('btn-track-3m').addEventListener('click', () => {
+        appState.activeTrack = '3m';
+        saveState();
+        renderRoadmap();
+      });
       document.getElementById('btn-track-2m').addEventListener('click', () => {
         appState.activeTrack = '2m';
         saveState();
@@ -1861,6 +2701,154 @@
         appState.activeTrack = '6m';
         saveState();
         renderRoadmap();
+      });
+      document.getElementById('btn-toggle-antiskip').addEventListener('click', () => {
+        appState.antiSkip = !appState.antiSkip;
+        saveState();
+        renderRoadmap();
+        showToast(appState.antiSkip ? 'Đã BẬT chế độ Kỷ Luật Thép (Chống học lướt)!' : 'Đã TẮT chế độ Chống học lướt', 'info');
+      });
+
+      // Header Streak & Translator Modal
+      document.getElementById('btn-header-streak').addEventListener('click', () => switchTab('discipline'));
+      const modalTrans = document.getElementById('modal-translator');
+      document.getElementById('btn-open-translator').addEventListener('click', () => {
+        modalTrans.classList.remove('hidden');
+        document.getElementById('trans-input').focus();
+      });
+      document.getElementById('btn-close-translator').addEventListener('click', () => modalTrans.classList.add('hidden'));
+      document.getElementById('btn-run-translate').addEventListener('click', runEnglishTranslate);
+      document.querySelectorAll('.trans-sample-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          document.getElementById('trans-input').value = b.dataset.sample;
+          runEnglishTranslate();
+        });
+      });
+      document.getElementById('glossary-search').addEventListener('input', (e) => renderGlossary(e.target.value));
+
+      // Anti-Skip Modal buttons
+      const modalAntiSkip = document.getElementById('modal-antiskip');
+      document.getElementById('btn-antiskip-cancel').addEventListener('click', () => {
+        modalAntiSkip.classList.add('hidden');
+        pendingAntiSkipId = null;
+      });
+      document.getElementById('btn-antiskip-confirm').addEventListener('click', () => {
+        const note = document.getElementById('antiskip-note-input').value.trim();
+        if (note.length < 10) {
+          showToast('Hãy viết ít nhất 10 ký tự thể hiện bạn đã hiểu bài!', 'error');
+          return;
+        }
+        if (pendingAntiSkipId) {
+          appState.completed[pendingAntiSkipId] = true;
+          appState.reflections[pendingAntiSkipId] = note;
+          addXP(20);
+          saveState();
+          renderRoadmap();
+          showToast('Tuyệt vời! Đã xác nhận hiểu bài (+20 XP)');
+        }
+        modalAntiSkip.classList.add('hidden');
+        pendingAntiSkipId = null;
+      });
+
+      // Pomodoro Steel Timer events
+      document.querySelectorAll('.pomo-preset-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          stopPomoInterval();
+          pomoInitialMin = parseInt(b.dataset.pomoMin, 10);
+          pomoSeconds = pomoInitialMin * 60;
+          updatePomoUI();
+          document.querySelectorAll('.pomo-preset-btn').forEach(x => {
+            x.className = x === b ? 'pomo-preset-btn px-2.5 py-1 rounded-md bg-white text-indigo-700 shadow-sm' : 'pomo-preset-btn px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900';
+          });
+        });
+      });
+      document.getElementById('btn-pomo-start').addEventListener('click', () => {
+        if (pomoInterval) return;
+        const goal = document.getElementById('pomo-goal-input').value.trim();
+        document.getElementById('pomo-status-text').textContent = goal ? `Đang khóa mục tiêu: "${goal}" — Cấm bỏ ngang!` : 'Đang trong phiên Kỷ Luật Thép — Tập trung tối đa!';
+        document.getElementById('btn-pomo-start').classList.add('hidden');
+        document.getElementById('btn-pomo-pause').classList.remove('hidden');
+        pomoInterval = setInterval(() => {
+          pomoSeconds -= 1;
+          updatePomoUI();
+          if (pomoSeconds <= 0) {
+            stopPomoInterval();
+            addXP(30);
+            saveState();
+            pomoSeconds = pomoInitialMin * 60;
+            updatePomoUI();
+            document.getElementById('pomo-status-text').textContent = '🎉 Hoàn thành phiên Deep Work! Bạn nhận được +30 XP.';
+            showToast('Hoàn thành phiên Kỷ Luật Thép (+30 XP)!');
+          }
+        }, 1000);
+      });
+      document.getElementById('btn-pomo-pause').addEventListener('click', () => {
+        stopPomoInterval();
+        document.getElementById('pomo-status-text').textContent = 'Đã tạm dừng — quay lại hoàn thành sớm nhé!';
+      });
+      document.getElementById('btn-pomo-giveup').addEventListener('click', () => {
+        stopPomoInterval();
+        pomoSeconds = pomoInitialMin * 60;
+        updatePomoUI();
+        addXP(-10);
+        saveState();
+        document.getElementById('pomo-status-text').textContent = 'Bạn đã bỏ ngang (-10 XP). Hít sâu và bắt đầu lại nghiêm túc hơn!';
+        showToast('Bỏ ngang phiên tập trung (-10 XP)', 'error');
+      });
+
+      // Daily Pact Check-in
+      document.getElementById('btn-checkin-day').addEventListener('click', () => {
+        const doneCount = DAILY_PACT_ITEMS.filter(it => appState.dailyPact[it.id]).length;
+        if (doneCount < DAILY_PACT_ITEMS.length) {
+          showToast(`Còn ${DAILY_PACT_ITEMS.length - doneCount} mục kỷ luật hôm nay chưa xong!`, 'error');
+          return;
+        }
+        const today = getTodayKey();
+        if (appState.lastCheckinDate === today) {
+          showToast('Hôm nay bạn đã chốt ngày kỷ luật rồi!', 'info');
+          return;
+        }
+        appState.lastCheckinDate = today;
+        appState.streak += 1;
+        addXP(50);
+        saveState();
+        showToast(`🔥 Chốt ngày thành công! Chuỗi ${appState.streak} ngày (+50 XP)`);
+      });
+
+      // Creativity Engine events
+      document.getElementById('btn-spin-idea').addEventListener('click', spinCreativeIdea);
+      document.getElementById('btn-save-spun-idea').addEventListener('click', () => {
+        if (!currentSpunIdea) spinCreativeIdea();
+        appState.ideas.unshift({ text: currentSpunIdea, date: getTodayKey() });
+        addXP(15);
+        saveState();
+        renderIdeaVault();
+        showToast('Đã lưu ý tưởng vào Sổ Ý Tưởng (+15 XP)!');
+      });
+      document.getElementById('btn-ask-ai-idea').addEventListener('click', () => {
+        if (!currentSpunIdea) spinCreativeIdea();
+        askAIFromAnywhere('Hãy giúp tôi biến ý tưởng này thành dự án thực tế phù hợp sinh viên năm 1 CNTT PTIT (gồm dataset, mô hình, và các bước code): ' + currentSpunIdea);
+      });
+      document.getElementById('idea-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('idea-custom-input');
+        const val = inp.value.trim();
+        if (!val) return;
+        appState.ideas.unshift({ text: val, date: getTodayKey() });
+        inp.value = '';
+        addXP(15);
+        saveState();
+        renderIdeaVault();
+        showToast('Đã lưu ý tưởng cá nhân (+15 XP)!');
+      });
+
+      // Global Escape key closes modals for snappy UX
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          modalTrans.classList.add('hidden');
+          modalAntiSkip.classList.add('hidden');
+          document.getElementById('modal-api').classList.add('hidden');
+        }
       });
       document.getElementById('btn-reset-progress').addEventListener('click', () => {
         const track = ROADMAPS[appState.activeTrack];
@@ -1953,37 +2941,134 @@
         chip.addEventListener('click', () => handleChatSubmit(chip.textContent));
       });
       document.getElementById('btn-ai-clear').addEventListener('click', () => {
+        appState.chatHistory = [];
         initChatWelcome();
         showToast('Đã xóa lịch sử hội thoại', 'info');
       });
 
-      // API Key modal events
+      // Multi-Provider API Settings Modal events
       const modalApi = document.getElementById('modal-api');
+      const selProvider = document.getElementById('select-api-provider');
+      const fieldsWrap = document.getElementById('api-fields-wrap');
+      const inputKey = document.getElementById('input-api-key');
+      const inputModel = document.getElementById('input-api-model');
+      const inputBaseUrl = document.getElementById('input-api-baseurl');
+      const baseUrlWrap = document.getElementById('api-baseurl-wrap');
+      const keyHint = document.getElementById('api-key-hint');
+      const modelPresets = document.getElementById('api-model-presets');
+      const testStatus = document.getElementById('api-test-status');
+
+      function syncProviderModalUI(providerId) {
+        const meta = API_PROVIDERS[providerId] || API_PROVIDERS.local;
+        testStatus.classList.add('hidden');
+        if (providerId === 'local') {
+          fieldsWrap.classList.add('hidden');
+          return;
+        }
+        fieldsWrap.classList.remove('hidden');
+        keyHint.textContent = meta.keyHint;
+        inputKey.value = appState.apiKeys[providerId] || '';
+        inputModel.value = appState.apiModels[providerId] || meta.defaultModel;
+        inputBaseUrl.value = appState.apiEndpoints[providerId] || meta.endpoint;
+
+        if (providerId === 'gemini') {
+          baseUrlWrap.classList.add('hidden');
+        } else {
+          baseUrlWrap.classList.remove('hidden');
+        }
+
+        modelPresets.innerHTML = meta.presets.map(m =>
+          `<button type="button" data-preset-model="${m}" class="preset-model-btn px-2 py-0.5 rounded-md bg-slate-100 hover:bg-indigo-100 text-[11px] font-mono text-slate-700 hover:text-indigo-700 transition">${m}</button>`
+        ).join('');
+        modelPresets.querySelectorAll('.preset-model-btn').forEach(b => {
+          b.addEventListener('click', () => { inputModel.value = b.dataset.presetModel; });
+        });
+      }
+
       document.getElementById('btn-ai-settings').addEventListener('click', () => {
-        document.getElementById('input-api-key').value = appState.apiKey || '';
+        selProvider.value = appState.apiProvider || 'local';
+        syncProviderModalUI(selProvider.value);
         modalApi.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
       });
+      selProvider.addEventListener('change', () => syncProviderModalUI(selProvider.value));
       document.getElementById('btn-close-api').addEventListener('click', () => modalApi.classList.add('hidden'));
-      document.getElementById('btn-save-api').addEventListener('click', () => {
-        appState.apiKey = document.getElementById('input-api-key').value.trim();
-        saveState();
-        updateAIModeBadge();
-        modalApi.classList.add('hidden');
-        showToast(appState.apiKey ? 'Đã lưu Gemini API Key!' : 'Đã chuyển về Chế độ AI Nội Bộ');
+
+      document.getElementById('btn-test-api').addEventListener('click', async () => {
+        const p = selProvider.value;
+        if (p === 'local') {
+          testStatus.className = 'text-xs rounded-xl px-3.5 py-2.5 border bg-emerald-50 border-emerald-200 text-emerald-800';
+          testStatus.textContent = '✅ AI Nội Bộ luôn sẵn sàng 100% không cần API Key!';
+          testStatus.classList.remove('hidden');
+          return;
+        }
+        const key = inputKey.value.trim();
+        const model = inputModel.value.trim();
+        const endpoint = inputBaseUrl.value.trim();
+        if (!key) {
+          testStatus.className = 'text-xs rounded-xl px-3.5 py-2.5 border bg-rose-50 border-rose-200 text-rose-800';
+          testStatus.textContent = '❌ Vui lòng dán API Key trước khi test kết nối.';
+          testStatus.classList.remove('hidden');
+          return;
+        }
+        testStatus.className = 'text-xs rounded-xl px-3.5 py-2.5 border bg-slate-50 border-slate-200 text-slate-700';
+        testStatus.textContent = '⏳ Đang gửi thử tin nhắn tới ' + API_PROVIDERS[p].name + '...';
+        testStatus.classList.remove('hidden');
+        try {
+          const reply = await queryExternalAI('Trả lời ngắn gọn đúng 1 câu: Xin chào, kết nối thành công!', {
+            provider: p,
+            meta: API_PROVIDERS[p],
+            key,
+            model,
+            endpoint
+          });
+          testStatus.className = 'text-xs rounded-xl px-3.5 py-2.5 border bg-emerald-50 border-emerald-200 text-emerald-800';
+          testStatus.textContent = '✅ Kết nối ' + API_PROVIDERS[p].name + ' thành công! Phản hồi: ' + reply.slice(0, 100);
+        } catch (err) {
+          testStatus.className = 'text-xs rounded-xl px-3.5 py-2.5 border bg-rose-50 border-rose-200 text-rose-800';
+          testStatus.textContent = '❌ Kết nối thất bại: ' + err.message;
+        }
       });
-      document.getElementById('btn-clear-api').addEventListener('click', () => {
-        appState.apiKey = '';
-        document.getElementById('input-api-key').value = '';
+
+      document.getElementById('btn-save-api').addEventListener('click', () => {
+        const p = selProvider.value;
+        appState.apiProvider = p;
+        if (p !== 'local') {
+          appState.apiKeys[p] = inputKey.value.trim();
+          appState.apiModels[p] = inputModel.value.trim() || API_PROVIDERS[p].defaultModel;
+          appState.apiEndpoints[p] = inputBaseUrl.value.trim() || API_PROVIDERS[p].endpoint;
+        }
         saveState();
         updateAIModeBadge();
         modalApi.classList.add('hidden');
-        showToast('Đã xóa API Key, dùng AI Nội Bộ', 'info');
+        if (p !== 'local' && appState.apiKeys[p]) {
+          showToast(`Đã kích hoạt ${API_PROVIDERS[p].name} API!`);
+        } else {
+          showToast('Đang dùng Chế độ AI Nội Bộ', 'info');
+        }
+      });
+
+      document.getElementById('btn-clear-api').addEventListener('click', () => {
+        const p = selProvider.value;
+        if (p !== 'local') delete appState.apiKeys[p];
+        appState.apiProvider = 'local';
+        inputKey.value = '';
+        saveState();
+        updateAIModeBadge();
+        modalApi.classList.add('hidden');
+        showToast('Đã xóa API Key, chuyển về AI Nội Bộ', 'info');
       });
 
       // Initial renders
       renderRoadmap();
       renderKnowledge();
       renderProjects();
+      renderCareers();
+      updateSteelHUD();
+      renderDailyPact();
+      spinCreativeIdea();
+      renderIdeaVault();
+      renderGlossary();
       initGDData();
       updateNeuronDemo();
       renderQuiz();
