@@ -2,7 +2,9 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>ML & DL Studio — Lộ Trình Học Máy & Học Sâu Cho Sinh Viên Năm 1</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -32,16 +34,28 @@
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    /* Top-center Dynamic Island Toast */
+    /* Top-center Dynamic Island Toast (iPhone 15 Pro Max safe-area aware) */
     #toast-island {
       position: fixed;
-      top: 14px;
+      top: max(14px, calc(env(safe-area-inset-top) + 8px));
       left: 50%;
-      transform: translate(-50%, -120%);
+      transform: translate(-50%, -140%);
       z-index: 9999;
       transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
       opacity: 0;
       pointer-events: none;
+    }
+    .ios-header-safe {
+      padding-top: env(safe-area-inset-top);
+    }
+    .ios-bottom-bar {
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+    /* Prevent iOS Safari auto-zoom on input/textarea/select focus */
+    @media (max-width: 1023px) {
+      input[type="text"], input[type="password"], input[type="url"], textarea, select {
+        font-size: 16px !important;
+      }
     }
     #toast-island.show {
       transform: translate(-50%, 0);
@@ -81,15 +95,74 @@
     .range-slider {
       accent-color: #4f46e5;
     }
-    button {
-      transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    html, body {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
     }
-    button:active {
-      transform: scale(0.97);
+    button, a, label, canvas, input[type="range"] {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    button {
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .glass-card {
       background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(8px);
+    }
+    /* Dark Mode Overrides */
+    body.dark-mode {
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+    body.dark-mode header,
+    body.dark-mode #ios-bottom-nav {
+      background-color: rgba(15, 23, 42, 0.94) !important;
+      border-color: #1e293b !important;
+    }
+    body.dark-mode .bg-white {
+      background-color: #111827 !important;
+      border-color: #1f2937 !important;
+    }
+    body.dark-mode .bg-slate-50,
+    body.dark-mode .bg-slate-100,
+    body.dark-mode .bg-slate-100\/90 {
+      background-color: #1e293b !important;
+    }
+    body.dark-mode .text-slate-900,
+    body.dark-mode .text-slate-800 {
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .text-slate-700,
+    body.dark-mode .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    body.dark-mode .border-slate-200,
+    body.dark-mode .border-slate-300,
+    body.dark-mode .border-slate-100 {
+      border-color: #334155 !important;
+    }
+    body.dark-mode input,
+    body.dark-mode textarea,
+    body.dark-mode select {
+      background-color: #0f172a !important;
+      color: #f1f5f9 !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode .bg-amber-50\/70,
+    body.dark-mode .bg-amber-50\/80 {
+      background-color: rgba(120, 53, 15, 0.28) !important;
+      color: #fde68a !important;
+      border-color: rgba(217, 119, 6, 0.4) !important;
+    }
+    body.dark-mode .bg-emerald-50\/70,
+    body.dark-mode .bg-indigo-50\/60 {
+      background-color: rgba(30, 41, 59, 0.85) !important;
+      color: #e2e8f0 !important;
+      border-color: #334155 !important;
     }
   </style>
 </head>
@@ -102,7 +175,7 @@
   </div>
 
   <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 ios-header-safe">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <!-- Brand -->
       <div class="flex items-center gap-2.5 shrink-0">
@@ -152,6 +225,9 @@
           <i data-lucide="languages" class="w-3.5 h-3.5"></i>
           <span>Dịch EN→VI</span>
         </button>
+        <button id="btn-toggle-theme" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="Đổi chế độ Sáng / Tối" aria-label="Đổi chế độ Sáng Tối">
+          <i data-lucide="moon" class="w-4 h-4"></i>
+        </button>
         <button id="btn-open-ai-quick" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 transition">
           <i data-lucide="message-square-code" class="w-3.5 h-3.5"></i>
           Hỏi AI
@@ -179,7 +255,7 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 pt-5 pb-24 lg:py-8">
 
     <!-- ==================== TAB 1: ROADMAP ==================== -->
     <section id="tab-roadmap" class="tab-panel active space-y-6">
@@ -228,6 +304,24 @@
             <div id="hero-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-full transition-all duration-300" style="width: 0%"></div>
           </div>
           <div id="hero-hours-note" class="text-[11px] text-slate-300 mt-2">~2–2.5 giờ/ngày • 8 tuần</div>
+        </div>
+      </div>
+
+      <!-- 5-Minute Mobile Micro-Session Card (One-Handed iPhone 15 Pro Max Ready) -->
+      <div class="bg-gradient-to-r from-indigo-50 via-white to-emerald-50 rounded-2xl p-4 border border-indigo-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="smartphone" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="font-bold text-sm text-slate-900">Chế Độ Học Nhanh 5 Phút (Tiện Dùng 1 Tay Trên Điện Thoại)</div>
+            <p id="micro-word-preview" class="text-xs text-slate-600 mt-0.5">Từ AI hôm nay: <strong>Overfitting</strong> = Học tủ tập huấn luyện • Bấm để luyện ngay!</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-micro-flashcard" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Lật 1 Thẻ</button>
+          <button id="btn-micro-quiz" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-bold">Làm 1 Quiz</button>
+          <button id="btn-micro-pomo" class="px-3 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold">Focus 25p</button>
         </div>
       </div>
 
@@ -297,6 +391,37 @@
         <button data-cat="ml" class="k-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">Machine Learning</button>
         <button data-cat="dl" class="k-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">Deep Learning</button>
         <button data-cat="eval" class="k-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">Đánh giá & Tối ưu</button>
+      </div>
+
+      <!-- Interactive Flashcards Deck (Active Recall + Bilingual EN/VI) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">ÔN TẬP CHỦ ĐỘNG (ACTIVE RECALL)</span>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">Thẻ Lật Ghi Nhớ Nhanh ML/DL & Tiếng Anh Chuyên Ngành</h3>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-semibold">
+            <span id="fc-progress-pill" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Đã thuộc: 0 / 12</span>
+            <button id="btn-fc-shuffle" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center gap-1">
+              <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Trộn thẻ
+            </button>
+          </div>
+        </div>
+
+        <div id="fc-card-box" class="cursor-pointer rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white p-6 min-h-[156px] flex flex-col items-center justify-center text-center shadow-md mb-3.5">
+          <div id="fc-side-tag" class="text-[11px] font-bold uppercase tracking-widest text-indigo-200 mb-2">MẶT TRƯỚC • BẤM ĐỂ LẬT ĐÁP ÁN</div>
+          <div id="fc-main-text" class="text-lg sm:text-xl font-extrabold leading-snug max-w-2xl"></div>
+          <div id="fc-sub-text" class="text-xs text-indigo-100 mt-2 max-w-xl"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button id="btn-fc-prev" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">← Thẻ trước</button>
+          <div class="flex items-center gap-2">
+            <button id="btn-fc-review" class="px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold">Cần ôn lại</button>
+            <button id="btn-fc-known" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Đã thuộc (+5 XP)</button>
+          </div>
+          <button id="btn-fc-next" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Thẻ tiếp →</button>
+        </div>
       </div>
 
       <!-- Cards Grid -->
@@ -421,6 +546,33 @@
 
           <div class="mt-auto bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs text-slate-600 leading-relaxed">
             <strong class="text-slate-800">Bản chất Deep Learning:</strong> Một mạng Deep Neural Network thực chất là hàng nghìn đến hàng tỷ "Neuron nhỏ" như thế này xếp thành nhiều lớp nối tiếp nhau, tự động điều chỉnh các trọng số <code class="bg-slate-200 px-1 rounded">w</code> sao cho dự đoán đúng nhất trên dữ liệu thật!
+          </div>
+        </div>
+      </div>
+
+      <!-- Demo 3: Interactive K-Means Clustering (Unsupervised Learning) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold mb-1">DEMO 3 • UNSUPERVISED LEARNING</span>
+            <h3 class="font-bold text-lg text-slate-900">Phân Cụm K-Means Trực Quan (Gom Nhóm Khách Hàng Tự Động)</h3>
+            <p class="text-xs text-slate-600">Click vào khung biểu đồ để chấm thêm khách hàng mới, chọn số nhóm K rồi bấm <strong>+1 Bước K-Means</strong> để xem tâm cụm (dấu ★) tự di chuyển!</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+              <span class="px-2 text-slate-500">Số nhóm K:</span>
+              <button data-k="2" class="km-k-btn px-2.5 py-1 rounded-lg text-slate-600">2</button>
+              <button data-k="3" class="km-k-btn px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-sm">3</button>
+              <button data-k="4" class="km-k-btn px-2.5 py-1 rounded-lg text-slate-600">4</button>
+            </div>
+            <button id="btn-km-step" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+1 Bước K-Means</button>
+            <button id="btn-km-reset" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Tạo dữ liệu mới</button>
+          </div>
+        </div>
+        <div class="relative bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+          <canvas id="km-canvas" class="w-full h-60 block cursor-crosshair"></canvas>
+          <div id="km-status-pill" class="absolute top-2.5 right-2.5 bg-white/90 px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-mono text-slate-700">
+            Bước: 0 • 24 điểm
           </div>
         </div>
       </div>
@@ -581,6 +733,21 @@
             </form>
             <div id="idea-vault-list" class="space-y-2 max-h-60 overflow-y-auto custom-scroll"></div>
           </div>
+
+          <!-- Backup & Restore Progress (Export/Import JSON) -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <h3 class="text-sm font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+              <i data-lucide="hard-drive-download" class="w-4 h-4 text-indigo-600"></i> Sao Lưu & Khôi Phục Tiến Độ Học
+            </h3>
+            <p class="text-xs text-slate-500 mb-3">Xuất file JSON để lưu giữ chuỗi ngày, XP, lộ trình và sổ ý tưởng khi đổi máy hoặc trình duyệt (không chứa API Key).</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-export-backup" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200">Tải file sao lưu (.json)</button>
+              <label class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">
+                Khôi phục từ file
+                <input id="input-import-backup" type="file" accept=".json" class="hidden" />
+              </label>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -617,7 +784,7 @@
 
     <!-- ==================== TAB 6: AI TUTOR Q&A ==================== -->
     <section id="tab-ai-tutor" class="tab-panel">
-      <div class="max-w-5xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col h-[calc(100vh-140px)] min-h-[540px]">
+      <div class="max-w-5xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col h-[calc(100dvh-195px)] lg:h-[calc(100vh-140px)] min-h-[460px]">
         <!-- Chat Header -->
         <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
@@ -669,6 +836,32 @@
     </section>
 
   </main>
+
+  <!-- iPhone 15 Pro Max One-Handed Bottom Tab Bar (Mobile/Tablet) -->
+  <nav id="ios-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200/90 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] ios-bottom-bar" aria-label="Điều hướng nhanh điện thoại">
+    <div class="grid grid-cols-5 max-w-lg mx-auto px-1 pt-1.5">
+      <button data-tab="roadmap" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-indigo-600 font-bold">
+        <i data-lucide="map" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[10px] leading-tight">Lộ Trình</span>
+      </button>
+      <button data-tab="knowledge" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-medium">
+        <i data-lucide="book-open" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[10px] leading-tight">Kiến Thức</span>
+      </button>
+      <button data-tab="playground" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-medium">
+        <i data-lucide="flask-conical" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[10px] leading-tight">Lab</span>
+      </button>
+      <button data-tab="discipline" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-medium">
+        <i data-lucide="flame" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[10px] leading-tight">Kỷ Luật</span>
+      </button>
+      <button data-tab="ai-tutor" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-medium">
+        <i data-lucide="sparkles" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[10px] leading-tight">Hỏi AI</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- Multi-Provider AI API Settings Modal -->
   <div id="modal-api" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1581,6 +1774,8 @@
     let appState = {
       activeTab: 'roadmap',
       activeTrack: '3m',
+      darkMode: false,
+      knownCards: {},
       completed: {},
       reflections: {},
       antiSkip: true,
@@ -1619,6 +1814,8 @@
           if (typeof parsed.lastCheckinDate === 'string') appState.lastCheckinDate = parsed.lastCheckinDate;
           if (parsed.dailyPact && parsed.dailyPactDate === getTodayKey()) appState.dailyPact = parsed.dailyPact;
           if (Array.isArray(parsed.ideas)) appState.ideas = parsed.ideas;
+          if (typeof parsed.darkMode === 'boolean') appState.darkMode = parsed.darkMode;
+          if (parsed.knownCards && typeof parsed.knownCards === 'object') appState.knownCards = parsed.knownCards;
           if (parsed.activeTrack === '2m' || parsed.activeTrack === '3m' || parsed.activeTrack === '6m') appState.activeTrack = parsed.activeTrack;
           if (parsed.apiProvider && API_PROVIDERS[parsed.apiProvider]) appState.apiProvider = parsed.apiProvider;
           if (parsed.apiKeys && typeof parsed.apiKeys === 'object') appState.apiKeys = parsed.apiKeys;
@@ -1644,6 +1841,8 @@
           dailyPact: appState.dailyPact,
           dailyPactDate: getTodayKey(),
           ideas: appState.ideas,
+          darkMode: appState.darkMode,
+          knownCards: appState.knownCards,
           activeTrack: appState.activeTrack,
           apiProvider: appState.apiProvider,
           apiKeys: appState.apiKeys,
@@ -1691,12 +1890,20 @@
           ? 'mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-semibold bg-indigo-50 text-indigo-700 flex items-center gap-2'
           : 'mobile-nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2';
       });
+      document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = isActive
+          ? 'bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-indigo-600 font-bold'
+          : 'bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-medium';
+      });
       document.getElementById('mobile-menu').classList.add('hidden');
 
       if (tabId === 'playground') {
         requestAnimationFrame(() => {
           resizeGDCanvas();
           drawGD();
+          resizeKMCanvas();
+          drawKM();
         });
       }
       if (tabId === 'ai-tutor') {
@@ -2672,13 +2879,212 @@
     }
 
     // =========================================================================
+    // 14B. FLASHCARDS, K-MEANS LAB, DARK MODE & BACKUP/RESTORE
+    // =========================================================================
+    const FLASHCARDS = [
+      { id: 'fc1', front: 'Overfitting (Học tủ) là gì?', back: 'Mô hình thuộc lòng dữ liệu Train (điểm rất cao) nhưng gặp dữ liệu mới (Test) lại đoán sai nhiều.', tip: 'Cách trị: Thêm dữ liệu, Dropout, L2 Weight Decay, Early Stopping.' },
+      { id: 'fc2', front: 'Gradient Descent hoạt động như thế nào?', back: 'Tính đạo hàm (độ dốc) của hàm Loss rồi bước ngược chiều đạo hàm từng bước nhỏ (Learning Rate) để tìm đáy sai số thấp nhất.', tip: 'Ví dụ: Bịt mắt bước từng bước xuống chân núi.' },
+      { id: 'fc3', front: 'Tại sao mạng nơ-ron cần hàm kích hoạt phi tuyến (ReLU)?', back: 'Nếu không có ReLU/Sigmoid, chồng 100 lớp Linear vẫn chỉ tương đương 1 đường thẳng, không học được dữ liệu phức tạp.', tip: 'ReLU(x) = max(0, x) là mặc định cho lớp ẩn.' },
+      { id: 'fc4', front: 'Khi nào dùng XGBoost, khi nào dùng Deep Learning?', back: 'XGBoost/LightGBM thắng áp đảo trên dữ liệu bảng (CSV/Excel). Deep Learning (CNN/Transformer) thống trị Ảnh, Video, Âm thanh, Văn bản.', tip: 'Đừng lấy đại bác CNN đi bắn file Excel 5.000 dòng!' },
+      { id: 'fc5', front: 'Precision vs Recall khác nhau thế nào?', back: 'Precision: Trong các ca AI báo ĐÚNG, bao nhiêu % thật sự đúng (tránh báo giả). Recall: Trong tất cả ca thật sự đúng, AI bắt được bao nhiêu % (tránh bỏ sót).', tip: 'Sàng lọc ung thư cần Recall cao; lọc Spam cần Precision cao.' },
+      { id: 'fc6', front: 'Backpropagation (Lan truyền ngược) dùng quy tắc toán nào?', back: 'Dùng Chain Rule (Quy tắc đạo hàm hàm hợp của Giải tích 1) để truyền lỗi từ lớp cuối ngược về cập nhật từng trọng số w.', tip: 'Trong PyTorch: loss.backward() tự tính toàn bộ!' },
+      { id: 'fc7', front: 'Transfer Learning là gì và tại sao SV năm 1 nên dùng?', back: 'Lấy mô hình đã được huấn luyện trên hàng triệu dữ liệu (ResNet, YOLO, PhoBERT) rồi tinh chỉnh lớp cuối cho bài toán riêng của bạn.', tip: 'Chỉ cần vài trăm ảnh và Google Colab miễn phí vẫn đạt >90%!' },
+      { id: 'fc8', front: 'Data Leakage (Rò rỉ dữ liệu) là lỗi gì?', back: 'Để thông tin của tập Test lọt vào quá trình huấn luyện (VD: fit StandardScaler trên toàn bộ dữ liệu trước khi chia Train/Test).', tip: 'Luôn chia Train/Test TRƯỚC rồi mới xử lý thống kê trên Train.' },
+      { id: 'fc9', front: 'Epoch vs Batch Size khác gì nhau?', back: '1 Epoch = máy học hết toàn bộ tập dữ liệu 1 lượt. Batch Size = số mẫu đưa vào học cùng 1 lúc trong 1 bước cập nhật.', tip: 'Hết VRAM GPU -> giảm Batch Size từ 64 xuống 16.' },
+      { id: 'fc10', front: 'Self-Attention trong Transformer làm nhiệm vụ gì?', back: 'Cho phép mọi từ trong câu liên kết trực tiếp với nhau song song cùng lúc để hiểu ngữ cảnh xa (VD: "nó" chỉ ai).', tip: 'Đây là lõi của Gemini, ChatGPT và PhoBERT.' },
+      { id: 'fc11', front: 'Bias cao vs Variance cao tương ứng với hiện tượng nào?', back: 'Bias cao = Underfitting (mô hình quá đơn giản, đoán lệch). Variance cao = Overfitting (quá nhạy với nhiễu từng tập dữ liệu).', tip: 'Mục tiêu là cân bằng Bias–Variance Tradeoff.' },
+      { id: 'fc12', front: 'RAG (Retrieval-Augmented Generation) là gì?', back: 'Tìm các đoạn tài liệu liên quan nhất (bằng Vector Embedding) rồi kẹp vào câu hỏi gửi cho LLM để AI trả lời chuẩn theo sách/PDF của bạn.', tip: 'Rất dễ làm thành dự án Chatbot hỏi đáp đề cương PTIT!' }
+    ];
+
+    let fcOrder = FLASHCARDS.map((_, i) => i);
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function renderFlashcard() {
+      const card = FLASHCARDS[fcOrder[fcIndex]];
+      const knownCount = Object.values(appState.knownCards).filter(Boolean).length;
+      document.getElementById('fc-progress-pill').textContent = `Đã thuộc: ${knownCount} / ${FLASHCARDS.length}`;
+      const box = document.getElementById('fc-card-box');
+      const sideTag = document.getElementById('fc-side-tag');
+      const mainTxt = document.getElementById('fc-main-text');
+      const subTxt = document.getElementById('fc-sub-text');
+
+      if (!fcFlipped) {
+        box.className = 'cursor-pointer rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white p-6 min-h-[156px] flex flex-col items-center justify-center text-center shadow-md mb-3.5';
+        sideTag.textContent = `THẺ ${fcIndex + 1}/${FLASHCARDS.length} • MẶT TRƯỚC (BẤM ĐỂ LẬT)`;
+        mainTxt.textContent = card.front;
+        subTxt.textContent = appState.knownCards[card.id] ? '✅ Bạn đã đánh dấu thuộc thẻ này' : 'Hãy tự trả lời trong đầu trước khi bấm lật!';
+      } else {
+        box.className = 'cursor-pointer rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-6 min-h-[156px] flex flex-col items-center justify-center text-center shadow-md mb-3.5';
+        sideTag.textContent = `THẺ ${fcIndex + 1}/${FLASHCARDS.length} • ĐÁP ÁN & MẸO NHỚ`;
+        mainTxt.textContent = card.back;
+        subTxt.textContent = '💡 ' + card.tip;
+      }
+    }
+
+    // ---- K-MEANS CLUSTERING INTERACTIVE LAB (DEMO 3) ----
+    const KM_COLORS = ['#4f46e5', '#10b981', '#f59e0b', '#e11d48'];
+    let kmK = 3;
+    let kmStepCount = 0;
+    let kmPoints = [];
+    let kmCentroids = [];
+
+    function initKMData() {
+      kmPoints = [];
+      kmStepCount = 0;
+      const centers = [[0.22, 0.25], [0.75, 0.28], [0.5, 0.78]];
+      for (const [cx, cy] of centers) {
+        for (let i = 0; i < 8; i++) {
+          kmPoints.push({
+            x: Math.max(0.06, Math.min(0.94, cx + (Math.random() - 0.5) * 0.22)),
+            y: Math.max(0.06, Math.min(0.94, cy + (Math.random() - 0.5) * 0.22)),
+            cluster: -1
+          });
+        }
+      }
+      initKMCentroids();
+      drawKM();
+    }
+
+    function initKMCentroids() {
+      kmCentroids = [];
+      for (let i = 0; i < kmK; i++) {
+        kmCentroids.push({
+          x: 0.15 + Math.random() * 0.7,
+          y: 0.15 + Math.random() * 0.7
+        });
+      }
+      kmPoints.forEach(p => { p.cluster = -1; });
+      kmStepCount = 0;
+      updateKMStatus();
+    }
+
+    function stepKM() {
+      if (kmPoints.length === 0) return;
+      // 1. Assign each point to nearest centroid
+      for (const p of kmPoints) {
+        let best = 0, bestDist = Infinity;
+        for (let c = 0; c < kmCentroids.length; c++) {
+          const dx = p.x - kmCentroids[c].x;
+          const dy = p.y - kmCentroids[c].y;
+          const d = dx * dx + dy * dy;
+          if (d < bestDist) { bestDist = d; best = c; }
+        }
+        p.cluster = best;
+      }
+      // 2. Recompute centroids
+      for (let c = 0; c < kmCentroids.length; c++) {
+        const members = kmPoints.filter(p => p.cluster === c);
+        if (members.length > 0) {
+          kmCentroids[c].x = members.reduce((s, p) => s + p.x, 0) / members.length;
+          kmCentroids[c].y = members.reduce((s, p) => s + p.y, 0) / members.length;
+        }
+      }
+      kmStepCount += 1;
+      updateKMStatus();
+      drawKM();
+    }
+
+    function updateKMStatus() {
+      const el = document.getElementById('km-status-pill');
+      if (el) el.textContent = `Bước: ${kmStepCount} • ${kmPoints.length} điểm`;
+    }
+
+    function resizeKMCanvas() {
+      const canvas = document.getElementById('km-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawKM() {
+      const canvas = document.getElementById('km-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const ctx = canvas.getContext('2d');
+      const W = rect.width, H = rect.height, pad = 20;
+      ctx.clearRect(0, 0, W, H);
+
+      const toX = nx => pad + nx * (W - 2 * pad);
+      const toY = ny => H - pad - ny * (H - 2 * pad);
+
+      // Draw lines from points to their assigned centroid
+      ctx.lineWidth = 1;
+      for (const p of kmPoints) {
+        if (p.cluster >= 0 && kmCentroids[p.cluster]) {
+          ctx.strokeStyle = KM_COLORS[p.cluster % KM_COLORS.length] + '44';
+          ctx.beginPath();
+          ctx.moveTo(toX(p.x), toY(p.y));
+          ctx.lineTo(toX(kmCentroids[p.cluster].x), toY(kmCentroids[p.cluster].y));
+          ctx.stroke();
+        }
+      }
+      // Draw data points
+      for (const p of kmPoints) {
+        ctx.fillStyle = p.cluster >= 0 ? KM_COLORS[p.cluster % KM_COLORS.length] : '#64748b';
+        ctx.beginPath();
+        ctx.arc(toX(p.x), toY(p.y), 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      // Draw centroids as stars/diamonds
+      kmCentroids.forEach((c, idx) => {
+        const cx = toX(c.x), cy = toY(c.y);
+        ctx.fillStyle = KM_COLORS[idx % KM_COLORS.length];
+        ctx.beginPath();
+        ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('★', cx, cy + 0.5);
+      });
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle('dark-mode', !!appState.darkMode);
+      const btn = document.getElementById('btn-toggle-theme');
+      if (btn) {
+        btn.innerHTML = appState.darkMode
+          ? '<i data-lucide="sun" class="w-4 h-4 text-amber-400"></i>'
+          : '<i data-lucide="moon" class="w-4 h-4"></i>';
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    // Prevent pinch/gesture zoom on touch devices
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(evt => {
+      document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+    });
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 280 && !['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) {
+        e.preventDefault();
+      }
+      lastTouchEnd = now;
+    }, { passive: false });
+
+    // =========================================================================
     // 15. INITIALIZATION & EVENT LISTENERS
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
 
       // Nav tabs
-      document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
+      document.querySelectorAll('.nav-btn, .mobile-nav-btn, .bottom-nav-btn').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
       document.getElementById('btn-mobile-menu').addEventListener('click', () => {
@@ -3059,9 +3465,152 @@
         showToast('Đã xóa API Key, chuyển về AI Nội Bộ', 'info');
       });
 
+      // 5-Minute Micro-Session buttons & daily random English AI word
+      const todayWord = ENGLISH_GLOSSARY[new Date().getDate() % ENGLISH_GLOSSARY.length];
+      const microPreview = document.getElementById('micro-word-preview');
+      if (microPreview && todayWord) {
+        microPreview.innerHTML = `Từ AI hôm nay: <strong>${todayWord.en}</strong> (${todayWord.ipa}) = ${todayWord.vi}`;
+      }
+      document.getElementById('btn-micro-flashcard').addEventListener('click', () => switchTab('knowledge'));
+      document.getElementById('btn-micro-quiz').addEventListener('click', () => switchTab('quiz'));
+      document.getElementById('btn-micro-pomo').addEventListener('click', () => switchTab('discipline'));
+
+      // Theme toggle
+      document.getElementById('btn-toggle-theme').addEventListener('click', () => {
+        appState.darkMode = !appState.darkMode;
+        saveState();
+        applyTheme();
+        showToast(appState.darkMode ? 'Đã bật Chế độ Tối bảo vệ mắt' : 'Đã chuyển sang Chế độ Sáng', 'info');
+      });
+
+      // Flashcards events
+      document.getElementById('fc-card-box').addEventListener('click', () => {
+        fcFlipped = !fcFlipped;
+        renderFlashcard();
+      });
+      document.getElementById('btn-fc-next').addEventListener('click', () => {
+        fcIndex = (fcIndex + 1) % fcOrder.length;
+        fcFlipped = false;
+        renderFlashcard();
+      });
+      document.getElementById('btn-fc-prev').addEventListener('click', () => {
+        fcIndex = (fcIndex - 1 + fcOrder.length) % fcOrder.length;
+        fcFlipped = false;
+        renderFlashcard();
+      });
+      document.getElementById('btn-fc-shuffle').addEventListener('click', () => {
+        fcOrder.sort(() => Math.random() - 0.5);
+        fcIndex = 0;
+        fcFlipped = false;
+        renderFlashcard();
+        showToast('Đã trộn ngẫu nhiên bộ thẻ!', 'info');
+      });
+      document.getElementById('btn-fc-known').addEventListener('click', () => {
+        const card = FLASHCARDS[fcOrder[fcIndex]];
+        if (!appState.knownCards[card.id]) {
+          appState.knownCards[card.id] = true;
+          addXP(5);
+          saveState();
+          showToast('Tuyệt vời! Đã thuộc thêm 1 khái niệm (+5 XP)');
+        }
+        fcIndex = (fcIndex + 1) % fcOrder.length;
+        fcFlipped = false;
+        renderFlashcard();
+      });
+      document.getElementById('btn-fc-review').addEventListener('click', () => {
+        const card = FLASHCARDS[fcOrder[fcIndex]];
+        delete appState.knownCards[card.id];
+        saveState();
+        fcIndex = (fcIndex + 1) % fcOrder.length;
+        fcFlipped = false;
+        renderFlashcard();
+        showToast('Đã đưa thẻ vào danh sách cần ôn lại', 'info');
+      });
+
+      // K-Means Lab events
+      document.querySelectorAll('.km-k-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          kmK = parseInt(b.dataset.k, 10);
+          document.querySelectorAll('.km-k-btn').forEach(x => {
+            x.className = x === b ? 'km-k-btn px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-sm' : 'km-k-btn px-2.5 py-1 rounded-lg text-slate-600';
+          });
+          initKMCentroids();
+          drawKM();
+        });
+      });
+      document.getElementById('btn-km-step').addEventListener('click', stepKM);
+      document.getElementById('btn-km-reset').addEventListener('click', () => {
+        initKMData();
+        showToast('Đã tạo bộ điểm dữ liệu phân cụm mới', 'info');
+      });
+      document.getElementById('km-canvas').addEventListener('click', (e) => {
+        const canvas = e.currentTarget;
+        const rect = canvas.getBoundingClientRect();
+        const pad = 20;
+        const nx = (e.clientX - rect.left - pad) / (rect.width - 2 * pad);
+        const ny = (rect.height - pad - (e.clientY - rect.top)) / (rect.height - 2 * pad);
+        if (nx >= 0.02 && nx <= 0.98 && ny >= 0.02 && ny <= 0.98) {
+          kmPoints.push({ x: nx, y: ny, cluster: -1 });
+          updateKMStatus();
+          drawKM();
+        }
+      });
+
+      // Backup / Restore JSON events
+      document.getElementById('btn-export-backup').addEventListener('click', () => {
+        const payload = {
+          completed: appState.completed,
+          reflections: appState.reflections,
+          streak: appState.streak,
+          xp: appState.xp,
+          ideas: appState.ideas,
+          knownCards: appState.knownCards,
+          activeTrack: appState.activeTrack
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ml-dl-studio-backup-${getTodayKey()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Đã tải xuống file sao lưu tiến độ!');
+      });
+      document.getElementById('input-import-backup').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (data.completed) appState.completed = data.completed;
+            if (data.reflections) appState.reflections = data.reflections;
+            if (typeof data.streak === 'number') appState.streak = data.streak;
+            if (typeof data.xp === 'number') appState.xp = data.xp;
+            if (Array.isArray(data.ideas)) appState.ideas = data.ideas;
+            if (data.knownCards) appState.knownCards = data.knownCards;
+            if (data.activeTrack) appState.activeTrack = data.activeTrack;
+            saveState();
+            renderRoadmap();
+            updateSteelHUD();
+            renderIdeaVault();
+            renderFlashcard();
+            showToast('Khôi phục dữ liệu học tập thành công!');
+          } catch (_) {
+            showToast('File JSON không hợp lệ!', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
       // Initial renders
+      applyTheme();
       renderRoadmap();
       renderKnowledge();
+      renderFlashcard();
       renderProjects();
       renderCareers();
       updateSteelHUD();
@@ -3070,6 +3619,7 @@
       renderIdeaVault();
       renderGlossary();
       initGDData();
+      initKMData();
       updateNeuronDemo();
       renderQuiz();
       updateAIModeBadge();
